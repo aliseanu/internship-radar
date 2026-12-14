@@ -63,3 +63,43 @@ API therefore can never "close" all postings of a company and corrupt the histor
 
 robots.txt allowed NVIDIA's and Adobe's Workday sites, but their terms of use prohibit scrapers /
 data mining. Both are kept in the configuration as `active: false` with the reason.
+
+## D10 – Provider layer over plain HTTP, no vendor SDK
+
+Gemini and Ollama are called with `httpx` directly (about 40 lines each) behind one small
+`LLMProvider` base class. No SDK means fewer dependencies, the same retry/pacing code for every
+provider, and tests with mocked HTTP instead of mocked SDK objects. The project still runs with
+`LLM_PROVIDER=none`.
+
+## D11 – A deliberately simple JSON schema, validated again in our code
+
+The schema sent to the model has no `null`, `anyOf` or optional fields: "unknown" is an empty
+string, `0` or `"unknown"`. Such a schema behaves the same with Gemini's JSON mode and Ollama's
+`format`. Every answer is validated again with Pydantic (`Extraction`), which converts the
+sentinels to `None`, fixes swapped durations and rejects values outside the enums. A provider's
+schema enforcement is a convenience, not a guarantee.
+
+## D12 – Skills normalised by a curated taxonomy, not by the LLM
+
+The LLM returns free text; `config/skills.yaml` maps it to canonical names. This is deterministic
+and reviewable. Unknown names are counted in `unmapped_skills` instead of being guessed; frequent
+ones are added to the YAML. Combined strings like "Python/SQL" are split only if every part is
+known.
+
+## D13 – Cache key (text hash, model, prompt version)
+
+A posting is sent to the LLM only once per text version, model and prompt version. Changing the
+prompt means increasing `PROMPT_VERSION`, which re-enriches everything and keeps old results
+comparable. Free-tier quota is spent only on genuinely new information.
+
+## D14 – Fail fast on quota and overload
+
+HTTP 429 and authentication errors stop the run immediately; 5xx/network errors are retried with
+exponential backoff (5–40 s, the free tier often answers "503 high demand"); three invalid answers
+in a row stop the run. A stopped run is simply continued by the next daily run.
+
+## D15 – Offline evaluation with recorded answers
+
+`eval/cases.yaml` holds hand-labelled expected values for 16 real postings (labelled from the text
+before looking at any model answer). Model answers are recorded in `eval/responses/`, so the score
+can be recomputed in CI without an API key. Posting texts are not stored in the repository.
