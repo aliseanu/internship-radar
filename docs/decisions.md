@@ -32,3 +32,34 @@ service container.
 The newest Python was not chosen on purpose: every dependency (Streamlit, MCP SDK, psycopg) has
 stable wheels for 3.12, and Streamlit Community Cloud supports it. `uv` pins the interpreter per
 project, so nothing on the host system changes.
+
+## D5 – One adapter per career system, one common model
+
+Each source type (Greenhouse, Eightfold, Workday) has an adapter that turns its JSON into the
+same `JobPosting` model. Companies are data (`config/companies.yaml`), not code: a new company on a
+known system is one YAML entry. The YAML is validated with a Pydantic discriminated union, so a
+typo fails at start-up with a precise message.
+
+## D6 – Filter cheaply before fetching details
+
+Title keywords (word boundaries for English, substrings for German compounds) and a small
+gazetteer (city → federal state) run before any detail request. This keeps the number of requests
+low (fairness) and avoids storing irrelevant postings. Precise classification is left to the LLM
+step (M3).
+
+## D7 – Own RFC 9309 robots.txt evaluation
+
+`urllib.robotparser` applies the first matching rule. RFC 9309 applies the longest match. On
+Eightfold sites (`Disallow: /` followed by `Allow: /api/pcsx`) the standard library would block an
+explicitly allowed endpoint. A ~80-line evaluator implements the standard and is unit-tested.
+
+## D8 – Per-company all-or-nothing, never close on failure
+
+A company's postings are collected completely and then stored in one transaction. Only after a
+complete, successful result are missing postings marked as closed. A network error or a changed
+API therefore can never "close" all postings of a company and corrupt the history.
+
+## D9 – Legal review can exclude a technically possible source
+
+robots.txt allowed NVIDIA's and Adobe's Workday sites, but their terms of use prohibit scrapers /
+data mining. Both are kept in the configuration as `active: false` with the reason.
