@@ -1,0 +1,123 @@
+# Skill taxonomy: canonical name -> category and alternative spellings.
+#
+# The LLM returns skills as free text ("Postgres", "ML", "MS Excel"). They are mapped to one
+# canonical name through this list, case-insensitively. Names without a match are counted in the
+# table `unmapped_skills`; frequent ones are reviewed and added here (no code change needed).
+#
+# Categories: programming, data, ai_ml, cloud_devops, software, tools, business, language
+
+skills:
+  # --- programming languages --------------------------------------------------------------
+  Python: {category: programming}
+  SQL: {category: programming, aliases: [sql queries, sql skills]}
+  Java: {category: programming}
+  JavaScript: {category: programming, aliases: [js, java script]}
+  TypeScript: {category: programming, aliases: [ts]}
+  C++: {category: programming, aliases: [cpp, c plus plus]}
+  C#: {category: programming, aliases: [c sharp, csharp, .net c#]}
+  C: {category: programming, aliases: [c programming, embedded c]}
+  Go: {category: programming, aliases: [golang]}
+  Rust: {category: programming}
+  Scala: {category: programming}
+  R: {category: programming, aliases: [r programming, rstudio]}
+  MATLAB: {category: programming, aliases: [matlab/simulink]}
+  VBA: {category: programming, aliases: [excel vba, visual basic]}
+  Bash: {category: programming, aliases: [shell, shell scripting, bash scripting]}
+  ABAP: {category: programming}
+
+  # --- data -----------------------------------------------------------------------------
+  Data Analysis: {category: data, aliases: [data analytics, datenanalyse, analytics, data analyses]}
+  Data Visualization: {category: data, aliases: [datenvisualisierung, visualization, visualisation]}
+  Statistics: {category: data, aliases: [statistik, statistical analysis, statistical methods]}
+  ETL: {category: data, aliases: [etl processes, data pipelines, data pipeline, elt]}
+  Data Modeling: {category: data, aliases: [data modelling, datenmodellierung]}
+  Data Engineering: {category: data}
+  PostgreSQL: {category: data, aliases: [postgres, psql]}
+  MySQL: {category: data}
+  MongoDB: {category: data, aliases: [mongo]}
+  Databases: {category: data, aliases: [database, datenbanken, relational databases, rdbms]}
+  pandas: {category: data}
+  NumPy: {category: data, aliases: [numpy]}
+  Apache Spark: {category: data, aliases: [spark, pyspark]}
+  Databricks: {category: data}
+  Snowflake: {category: data}
+  dbt: {category: data}
+  Apache Airflow: {category: data, aliases: [airflow]}
+  Kafka: {category: data, aliases: [apache kafka]}
+  Power BI: {category: data, aliases: [powerbi, microsoft power bi, ms power bi]}
+  Tableau: {category: data}
+  Qlik: {category: data, aliases: [qlik sense, qlikview]}
+  Excel: {category: data, aliases: [ms excel, microsoft excel, advanced excel]}
+  Celonis: {category: data, aliases: [process mining]}
+
+  # --- AI / machine learning ------------------------------------------------------------
+  Machine Learning: {category: ai_ml, aliases: [ml, maschinelles lernen]}
+  Deep Learning: {category: ai_ml, aliases: [dl, neural networks, neuronale netze]}
+  Artificial Intelligence: {category: ai_ml, aliases: [ai, ki, künstliche intelligenz]}
+  Generative AI: {category: ai_ml, aliases: [genai, gen ai, generative ki]}
+  Large Language Models: {category: ai_ml, aliases: [llm, llms, large language model]}
+  Natural Language Processing: {category: ai_ml, aliases: [nlp]}
+  Computer Vision: {category: ai_ml, aliases: [cv, image processing, bildverarbeitung]}
+  Prompt Engineering: {category: ai_ml}
+  RAG: {category: ai_ml, aliases: [retrieval augmented generation, retrieval-augmented generation]}
+  PyTorch: {category: ai_ml, aliases: [torch]}
+  TensorFlow: {category: ai_ml, aliases: [keras]}
+  scikit-learn: {category: ai_ml, aliases: [sklearn, scikit learn]}
+  MLOps: {category: ai_ml}
+
+  # --- cloud / devops -------------------------------------------------------------------
+  Cloud Computing: {category: cloud_devops, aliases: [cloud, cloud technologies]}
+  AWS: {category: cloud_devops, aliases: [amazon web services]}
+  Microsoft Azure: {category: cloud_devops, aliases: [azure]}
+  Google Cloud: {category: cloud_devops, aliases: [gcp, google cloud platform]}
+  Docker: {category: cloud_devops, aliases: [containers, containerization]}
+  Kubernetes: {category: cloud_devops, aliases: [k8s]}
+  Terraform: {category: cloud_devops}
+  CI/CD: {category: cloud_devops, aliases: [ci, continuous integration, ci cd]}
+  Linux: {category: cloud_devops, aliases: [unix]}
+  Networking: {category: cloud_devops, aliases: [networks, netzwerke, tcp/ip, network technologies]}
+  IT Security: {category: cloud_devops, aliases: [cybersecurity, cyber security, information security, it-sicherheit, informationssicherheit, security]}
+
+  # --- software engineering -------------------------------------------------------------
+  Software Development: {category: software, aliases: [softwareentwicklung, programming, programmierung, coding]}
+  Web Development: {category: software, aliases: [webentwicklung, frontend, front-end, backend, back-end]}
+  React: {category: software, aliases: [react.js, reactjs]}
+  Git: {category: software, aliases: [github, gitlab, version control]}
+  REST APIs: {category: software, aliases: [rest, rest api, apis, api, restful apis]}
+  Testing: {category: software, aliases: [software testing, unit testing, test automation, testautomatisierung]}
+  Object-Oriented Programming: {category: software, aliases: [oop, objektorientierte programmierung]}
+  Embedded Systems: {category: software, aliases: [embedded, eingebettete systeme]}
+  Microcontrollers: {category: software, aliases: [microcontroller, mikrocontroller]}
+
+  # --- tools ----------------------------------------------------------------------------
+  Microsoft Office: {category: tools, aliases: [ms office, office, microsoft 365, ms office 365, office 365, ms-office]}
+  PowerPoint: {category: tools, aliases: [ms powerpoint, microsoft powerpoint]}
+  SAP: {category: tools, aliases: [sap erp, sap s/4hana, s/4hana, sap s4hana]}
+  Salesforce: {category: tools, aliases: [salesforce crm]}
+  Jira: {category: tools, aliases: [jira/confluence]}
+  Confluence: {category: tools}
+  ServiceNow: {category: tools}
+  Power Platform: {category: tools, aliases: [power automate, power apps, microsoft power platform]}
+
+  # --- business / methods ---------------------------------------------------------------
+  Project Management: {category: business, aliases: [projektmanagement, project coordination, projektkoordination]}
+  Agile Methods: {category: business, aliases: [agile, scrum, agile methoden, kanban, agile methodologies]}
+  Business Process Management: {category: business, aliases: [process management, prozessmanagement, process optimization, prozessoptimierung, bpm]}
+  Consulting: {category: business, aliases: [beratung, it consulting]}
+  Business Informatics: {category: business, aliases: [wirtschaftsinformatik, information systems]}
+  Business Administration: {category: business, aliases: [bwl, betriebswirtschaftslehre, economics, wirtschaftswissenschaften]}
+  Computer Science: {category: business, aliases: [informatik]}
+  Finance: {category: business, aliases: [finanzen, controlling, accounting, rechnungswesen]}
+  Marketing: {category: business, aliases: [online marketing, digital marketing]}
+  Sales: {category: business, aliases: [vertrieb]}
+  Supply Chain Management: {category: business, aliases: [supply chain, logistics, logistik, scm]}
+  Requirements Engineering: {category: business, aliases: [requirements analysis, anforderungsmanagement, anforderungsanalyse]}
+  Product Management: {category: business, aliases: [produktmanagement]}
+  Telecommunications: {category: business, aliases: [telekommunikation, telco]}
+  Electrical Engineering: {category: business, aliases: [elektrotechnik]}
+
+  # --- spoken languages -----------------------------------------------------------------
+  German: {category: language, aliases: [deutsch, deutschkenntnisse, german language, fließend deutsch, business german]}
+  English: {category: language, aliases: [englisch, englischkenntnisse, english language, fluent english, business english]}
+  French: {category: language, aliases: [französisch]}
+  Spanish: {category: language, aliases: [spanisch]}
