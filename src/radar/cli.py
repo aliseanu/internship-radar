@@ -61,6 +61,8 @@ def main(verbose: bool = typer.Option(False, "--verbose", "-v", help="Debug logg
     logging.basicConfig(level=level, format="%(asctime)s %(levelname)-7s %(name)s: %(message)s")
     # httpx logs every request at INFO; our client already logs what matters.
     logging.getLogger("httpx").setLevel(logging.DEBUG if verbose else logging.WARNING)
+    # Its INFO log prints the OAuth redirect including the one-time authorization code.
+    logging.getLogger("google_auth_oauthlib").setLevel(logging.WARNING)
 
 
 @app.command("migrate")

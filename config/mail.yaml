@@ -3,6 +3,7 @@ search_terms:
   - Bewerbung
   - Bewerbungen
   - application
+  - applying
   - Eingangsbestätigung
   - '"Ihre Bewerbung"'
   - '"your application"'
@@ -49,9 +50,10 @@ skip_subject_parts:
   - passende jobs
   - newsletter
   - webinar
-# Mails with a List-Unsubscribe header are mass mailings. They are skipped unless the subject
-# contains one of these words (some applicant tracking systems add the header as well).
-keep_mass_mail_subject_parts:
+# An application word in the subject overrides the sender rules and the mass-mail rule (mails
+# with a List-Unsubscribe header): some companies and applicant tracking systems send receipt
+# confirmations from the same address as their job alerts. Subject rules above still apply.
+keep_subject_parts:
   - bewerbung
   - application
   - interview

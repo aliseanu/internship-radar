@@ -86,6 +86,13 @@ class ReferenceOutcome:
     def ok(self) -> bool:
         return self.detected == self.row.expected
 
+    def counts(self, index: int) -> tuple[int, int, int, int]:
+        """Found, skipped by the pre-filter, judged by the model, assigned to this row."""
+        skipped = sum(m.skipped is not None for m in self.mails)
+        judged = sum(m.result is not None for m in self.mails)
+        assigned = sum(m.row == index for m in self.mails)
+        return len(self.mails), skipped, judged, assigned
+
 
 def replay(row: ReferenceRow, mails: list[CheckedMail]) -> Status:
     """Apply the status rules to the classified mails of one application, oldest first."""
@@ -186,11 +193,18 @@ def format_round(report: ReferenceReport, round_no: int, change: str) -> str:
             f"| {_cell(o.row.company)} | {_cell(o.row.title)} | {o.row.expected} | "
             f"{o.detected} | {mark} |"
         )
-    for o in report.outcomes:
-        if o.ok:
-            continue
-        lines += ["", f"### Abweichung: {o.row.company} (erwartet {o.row.expected})", ""]
-        lines += [_mail_line(m) for m in o.mails] or ["- keine passende Mail gefunden"]
+    # Every row lists its mails: an "ok" without any classified mail is only luck.
+    for index, o in enumerate(report.outcomes):
+        head = "Abweichung" if not o.ok else "ok"
+        lines += [
+            "",
+            f"### {head}: {o.row.company} - {o.row.title} "
+            f"(erwartet {o.row.expected}, erkannt {o.detected})",
+            "",
+        ]
+        lines += [_mail_line(m) + (" | zugeordnet" if m.row == index else "") for m in o.mails] or [
+            "- keine passende Mail gefunden"
+        ]
     if report.false_alarms:
         lines += [
             "",

@@ -110,6 +110,7 @@ def test_cmd(
     Read-only: no mail is changed and nothing is written to the database. Mail contents go only
     to the model configured in LLM_PROVIDER_MAIL (local Ollama by default).
     """
+    from collections import Counter
     from datetime import UTC, datetime, timedelta
 
     from radar.llm import CloudNotAllowedError, LLMStopError, create_provider
@@ -186,9 +187,17 @@ def test_cmd(
 
     # Console: only numbers and statuses, no subjects or mail text.
     typer.echo("")
-    for o in outcomes:
+    for index, o in enumerate(outcomes):
         mark = "ok " if o.ok else "XX "
-        typer.echo(f"{mark} {o.row.company:30} expected {o.row.expected:21} found {o.detected}")
+        found, skipped, judged, assigned = o.counts(index)
+        typer.echo(
+            f"{mark} {o.row.company:20} expected {o.row.expected:21} found {o.detected:21} "
+            f"mails {found}, skipped {skipped}, model {judged}, assigned {assigned}"
+        )
+    # Skip reasons name our own rules from config/mail.yaml, never mail content.
+    reasons = Counter(m.skipped for m in mails if m.skipped)
+    for reason, n in reasons.most_common():
+        typer.echo(f"  skipped {n}x: {reason}")
     typer.echo(
         f"\nRound {round_no}: {sum(o.ok for o in outcomes)}/{len(outcomes)} correct, "
         f"{len(mails)} mails checked ({len(report.classified)} by the model), "

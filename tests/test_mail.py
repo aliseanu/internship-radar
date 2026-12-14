@@ -51,6 +51,10 @@ RULES = load_rules(get_settings().config_dir / "mail.yaml")
         (mail(subject="10 neue Jobs für dich"), True),
         (mail(subject="Unser Newsletter", mass_mail=True), True),
         (mail(subject="Your application was sent to ACME", mass_mail=True), False),
+        # Same sender domain for job alerts and confirmations: the subject decides.
+        (mail(sender="karriere@jobalerts-de.example.com", subject="Neue Stellen"), True),
+        (mail(sender="karriere@jobalerts-de.example.com", subject="Ihre Bewerbung"), False),
+        (mail(subject="Jobalert: Bewerbung jetzt möglich"), True),
     ],
 )
 def test_prefilter(message: MailMessage, skipped: bool) -> None:
