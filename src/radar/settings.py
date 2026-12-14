@@ -29,7 +29,7 @@ class Settings(BaseSettings):
     config_dir: Path = PROJECT_ROOT / "config"
 
     # HTTP politeness
-    user_agent: str = "PraktikumsRadar/0.1 (+https://github.com/aliseanu/praktikums-radar)"
+    user_agent: str = "PraktikumsRadar/0.1 (+https://github.com/aliseanu)"
     request_delay_seconds: float = Field(default=2.0, ge=0.5)
     request_timeout_seconds: float = Field(default=20.0, gt=0)
 
