@@ -6,6 +6,21 @@ tagged in git (`m1`, `m2`, ...).
 
 ## [Unreleased]
 
+## [m4] – 2026-12-14 – Explainable profile matching
+
+### Added
+- Candidate profile (`profile/profile.yaml`, git-ignored; public demo
+  `profile/profile.example.yaml`) with wishes (kind, topics, start, duration, places, language,
+  title words) and skills (`have`, `learning`).
+- Rule-based matching without any LLM: wishes and skill fit evaluated separately, every violated
+  wish named, explanation text per posting; ratings strong / partial / weak.
+- `python -m radar match [--profile PATH] [--top N] [--all]`, stored in `profile_matches`
+  (migration `0003_match_details.sql`: `fits_wishes`, `wish_violations`, `learning_skills`,
+  `score`).
+- Project focus `config/focus.yaml`: school internships and clearly non-tech titles are not
+  stored, enriched or rated.
+- SQL queries: best matches, most frequently missing skills.
+
 ## [m3] – 2026-12-14 – LLM enrichment and evaluation
 
 ### Added

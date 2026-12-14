@@ -103,3 +103,31 @@ in a row stop the run. A stopped run is simply continued by the next daily run.
 `eval/cases.yaml` holds hand-labelled expected values for 16 real postings (labelled from the text
 before looking at any model answer). Model answers are recorded in `eval/responses/`, so the score
 can be recomputed in CI without an API key. Posting texts are not stored in the repository.
+
+## D16 – Matching is rule-based and local
+
+The profile is personal data. Matching therefore runs locally with fixed rules instead of an LLM:
+the profile never leaves the computer, the same input always gives the same rating, and every
+rating can be explained skill by skill. An LLM could later phrase the explanation more nicely
+from the already computed lists, without seeing the profile itself.
+
+## D17 – Wishes and skill fit are two separate answers
+
+"Does the posting fit what I want?" (kind, topic, start, place …) and "How well do my skills
+fit?" are different questions. Mixing them into one number would hide why a posting ranks low.
+Postings that violate a wish are kept and labelled, not deleted, so a near miss stays visible.
+Unknown values never count as a violation: a posting without a start date may still fit.
+
+## D18 – Scoring rules
+
+Required skills 75 %, optional 25 %; learning counts half; fields of study are alternatives
+(one listed field is enough); spoken languages are not scored because nearly every posting asks
+for German or English, which made a posting with no technical requirements look like a perfect
+fit. A missing required language is a violated wish instead.
+
+## D19 – Project focus vs. personal preferences
+
+`config/focus.yaml` (public) removes titles outside the project's purpose (school internships,
+occupational safety, chemistry) before they cost LLM quota. Personal preferences (topics, places,
+"not for me" words) live in the private profile. Collection stays broad on purpose: the topic of
+a posting is often only visible in its text, not in its title.

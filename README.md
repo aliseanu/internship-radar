@@ -6,7 +6,7 @@ structured requirements with an LLM, and matches every posting against a candida
 an explainable rating. The data is exposed to AI agents through an MCP server and to humans
 through a Streamlit dashboard.
 
-> **Status:** work in progress (M3 of 7). This README only describes what is already implemented;
+> **Status:** work in progress (M4 of 7). This README only describes what is already implemented;
 > see the roadmap below and [`CHANGELOG.md`](CHANGELOG.md) for details per milestone.
 
 ## Roadmap
@@ -16,8 +16,8 @@ through a Streamlit dashboard.
 | M1 | Project skeleton, PostgreSQL schema, migrations, CI | ✅ done (`m1`) |
 | M2 | Source adapters (Greenhouse, Eightfold, Workday), history tracking, run log | ✅ done (`m2`) |
 | M3 | LLM enrichment with structured output, skill normalisation, evaluation set | ✅ done (`m3`) |
-| M4 | Explainable profile matching | ⏳ next |
-| M5 | Streamlit dashboard | planned |
+| M4 | Explainable profile matching | ✅ done (`m4`) |
+| M5 | Streamlit dashboard | ⏳ next |
 | M6 | MCP server for agents | planned |
 | M7 | Daily automation, documentation | planned |
 
@@ -53,6 +53,7 @@ uv run python -m radar sources check     # robots.txt check for every configured
 uv run python -m radar fetch             # fetch all active companies (max. once per 20 h)
 uv run python -m radar enrich           # LLM enrichment of new/changed postings (needs LLM_PROVIDER)
 uv run python -m radar eval             # score the enrichment against the evaluation set
+uv run python -m radar match            # rate postings against your profile (local, no LLM)
 ```
 
 `fetch` prints one line per company (found / new / changed / closed) and records the same in the
@@ -101,7 +102,7 @@ ORDER BY open_jobs DESC;
 ```
 
 More: new postings since the last run, average time online per company, source health,
-most requested skills, postings by kind and topic.
+most requested skills, postings by kind and topic, best matches, skill gaps.
 
 ## LLM enrichment
 
@@ -140,6 +141,39 @@ Result for `gemini-3.5-flash-lite`, prompt version 1 (measured 2026-12-14):
 Caveats: 16 cases are a small sample, several fields allow more than one acceptable value for
 genuinely ambiguous postings, and skill labels involve judgement. The numbers show that the
 extraction is usable and make prompt changes comparable; they are not a benchmark.
+
+## Profile matching
+
+`radar match` rates every open, enriched posting against a candidate profile. It runs locally and
+rule-based: **the profile is never sent to an LLM.**
+
+The profile ([`profile/profile.example.yaml`](profile/profile.example.yaml) is a public demo;
+your own copy `profile/profile.yaml` is git-ignored) has two parts, which are evaluated separately:
+
+* **Wishes** (hard criteria): job kind, topics, earliest/latest start, duration, cities or federal
+  states (remote counts everywhere), posting language, "not for me" title words. Every violated
+  wish is named; unknown values (e.g. no start date in the posting) are only noted, never counted
+  against a posting.
+* **Skills** (`have`, `learning`): required skills weigh 75 %, optional ones 25 %; a skill being
+  learned counts half. Listed fields of study are alternatives (one is enough). Spoken languages
+  are not scored – almost every posting asks for German or English – but a missing required
+  language is a violated wish.
+
+Rating: **strong** from 75 %, **partial** from 50 %, otherwise **weak**. Example output:
+
+```
+partial  68%  Infineon: Working Student - AI Program Management (f/m/div)
+        Skill fit partial (68%). Required: 4 of 5 (you have Business Informatics, Git, Project
+        Management, Python; missing JavaScript). Optional: 1.5 of 5 (you have SQL; learning Docker;
+        missing Confluence, Jira, REST APIs). Fits your wishes. Note: start date not stated.
+```
+
+Results are stored in `profile_matches` (rating, score, matched / missing / learning skills,
+violated wishes, explanation). [`sql/queries/profile_skill_gaps.sql`](sql/queries/profile_skill_gaps.sql)
+lists the required skills that are missing most often in fitting postings.
+
+[`config/focus.yaml`](config/focus.yaml) defines the project's focus: titles such as school
+internships or occupational safety are not stored, enriched or rated.
 
 ## Sources
 
