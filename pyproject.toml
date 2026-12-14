@@ -1,0 +1,70 @@
+[project]
+name = "praktikums-radar"
+version = "0.1.0"
+description = "Collects tech internship postings from public career APIs, enriches them with an LLM and matches them against a candidate profile."
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+license = { text = "MIT" }
+dependencies = [
+    "httpx>=0.28",
+    "psycopg[binary]>=3.2",
+    "pydantic>=2.10",
+    "pydantic-settings>=2.7",
+    "pyyaml>=6",
+    "tenacity>=9",
+    "typer>=0.15",
+]
+
+[project.scripts]
+radar = "radar.cli:app"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/radar"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = [
+    "E", "W",   # pycodestyle
+    "F",        # pyflakes
+    "I",        # isort
+    "B",        # bugbear
+    "UP",       # pyupgrade
+    "SIM",      # simplify
+    "RUF",      # ruff-specific
+    "S",        # bandit (security)
+    "PTH",      # prefer pathlib
+]
+ignore = []
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "S608"]  # asserts and SQL strings are fine in tests
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+mypy_path = "src"
+files = ["src", "tests"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers"
+markers = [
+    "db: needs a PostgreSQL server (set TEST_DATABASE_URL, otherwise skipped)",
+]
+
+[dependency-groups]
+dev = [
+    "mypy>=1.13",
+    "pytest>=8",
+    "respx>=0.22",
+    "ruff>=0.8",
+    "types-pyyaml>=6.0.12.20261206",
+]
