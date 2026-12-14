@@ -38,13 +38,28 @@ def _granted_scopes(token_file: Path) -> set[str]:
     return set(scopes.split() if isinstance(scopes, str) else scopes)
 
 
+EXPIRED_LOGIN = (
+    "The Gmail login has expired or was revoked (while the Google OAuth app is in 'Testing' "
+    "status, Google ends logins after 7 days). Run `uv run python -m radar mail login` again."
+)
+
+
+def _refresh(creds: Any) -> None:
+    from google.auth.exceptions import RefreshError
+    from google.auth.transport.requests import Request
+
+    try:
+        creds.refresh(Request())
+    except RefreshError as exc:
+        raise GmailAuthError(EXPIRED_LOGIN) from exc
+
+
 def load_credentials(credentials_file: Path, token_file: Path, *, interactive: bool) -> Any:
     """Return valid Google credentials for the read-only scope.
 
     With `interactive=True` (only `radar mail login`) a browser window asks for consent; the
     daily run never opens a browser and fails with a clear message instead.
     """
-    from google.auth.transport.requests import Request
     from google.oauth2.credentials import Credentials
     from google_auth_oauthlib.flow import InstalledAppFlow
 
@@ -57,7 +72,7 @@ def load_credentials(credentials_file: Path, token_file: Path, *, interactive: b
             )
         creds = Credentials.from_authorized_user_file(str(token_file), SCOPES)  # type: ignore[no-untyped-call]
     if creds is not None and not creds.valid and creds.expired and creds.refresh_token:
-        creds.refresh(Request())
+        _refresh(creds)
         token_file.write_text(creds.to_json(), encoding="utf-8")
     if creds is not None and creds.valid:
         return creds
@@ -94,9 +109,7 @@ class GmailReader:
 
     def _get(self, path: str, params: dict[str, Any]) -> dict[str, Any]:
         if not self._creds.valid:
-            from google.auth.transport.requests import Request
-
-            self._creds.refresh(Request())
+            _refresh(self._creds)
         self.request_count += 1
         response = self._http.get(
             path, params=params, headers={"Authorization": f"Bearer {self._creds.token}"}

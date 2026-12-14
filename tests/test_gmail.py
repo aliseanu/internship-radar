@@ -50,6 +50,19 @@ def test_refused_request_is_an_auth_error(respx_mock: respx.MockRouter) -> None:
         GmailReader(FakeCreds()).search("q")
 
 
+def test_expired_login_is_a_clear_auth_error() -> None:
+    from google.auth.exceptions import RefreshError
+
+    class ExpiredCreds:
+        valid = False
+
+        def refresh(self, request: Any) -> None:
+            raise RefreshError("invalid_grant")  # type: ignore[no-untyped-call]
+
+    with pytest.raises(GmailAuthError, match="mail login"):
+        GmailReader(ExpiredCreds()).search("q")
+
+
 def test_parse_multipart_prefers_plain_text() -> None:
     message = parse_message(
         raw_message(
