@@ -63,3 +63,8 @@ def test_parse_locations_deduplicates() -> None:
 
 def test_empty_string() -> None:
     assert parse_location("   ") == []
+
+
+def test_locations_seen_in_first_live_run() -> None:
+    assert parse_location("BN, NRW, DE")[0].city == "Bonn"
+    assert parse_location("Leinfelden-Echterdingen, BW, DE")[0].state == "Baden-Württemberg"

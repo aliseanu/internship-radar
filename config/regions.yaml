@@ -50,7 +50,7 @@ cities:
   Berlin: {state: BE}
   Bielefeld: {state: NW}
   Bochum: {state: NW}
-  Bonn: {state: NW}
+  Bonn: {state: NW, aliases: [BN]}  # Telekom uses "BN, NRW, DE"
   Böblingen: {state: BW, aliases: [Boeblingen, Boblingen]}
   Braunschweig: {state: NI}
   Bremen: {state: HB}
@@ -69,6 +69,7 @@ cities:
   Göttingen: {state: NI, aliases: [Goettingen]}
   Hamburg: {state: HH}
   Hannover: {state: NI, aliases: [Hanover]}
+  Ilmenau: {state: TH}
   Heidelberg: {state: BW}
   Heilbronn: {state: BW}
   Ingolstadt: {state: BY}
@@ -79,6 +80,7 @@ cities:
   Kiel: {state: SH}
   Köln: {state: NW, aliases: [Cologne, Koeln, Koln]}
   Krefeld: {state: NW}
+  Leinfelden-Echterdingen: {state: BW}
   Leipzig: {state: SN}
   Leverkusen: {state: NW}
   Magdeburg: {state: ST}
@@ -89,6 +91,7 @@ cities:
   Neubiberg: {state: BY}
   Neuss: {state: NW}
   Nürnberg: {state: BY, aliases: [Nuremberg, Nuernberg, Nurnberg]}
+  Oberhausen: {state: NW}
   Paderborn: {state: NW}
   Potsdam: {state: BB}
   Ratingen: {state: NW}
