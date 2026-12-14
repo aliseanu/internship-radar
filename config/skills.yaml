@@ -4,7 +4,8 @@
 # canonical name through this list, case-insensitively. Names without a match are counted in the
 # table `unmapped_skills`; frequent ones are reviewed and added here (no code change needed).
 #
-# Categories: programming, data, ai_ml, cloud_devops, software, tools, business, language
+# Categories: programming, data, ai_ml, cloud_devops, software, tools, business,
+#             field_of_study, language
 
 skills:
   # --- programming languages --------------------------------------------------------------
@@ -112,9 +113,9 @@ skills:
   Agile Methods: {category: business, aliases: [agile, scrum, agile methoden, kanban, agile methodologies]}
   Business Process Management: {category: business, aliases: [process management, prozessmanagement, process optimization, prozessoptimierung, bpm]}
   Consulting: {category: business, aliases: [beratung, it consulting]}
-  Business Informatics: {category: business, aliases: [wirtschaftsinformatik, information systems]}
-  Business Administration: {category: business, aliases: [bwl, betriebswirtschaftslehre, economics, wirtschaftswissenschaften]}
-  Computer Science: {category: business, aliases: [informatik]}
+  Business Informatics: {category: field_of_study, aliases: [wirtschaftsinformatik, information systems]}
+  Business Administration: {category: field_of_study, aliases: [bwl, betriebswirtschaftslehre, economics, wirtschaftswissenschaften]}
+  Computer Science: {category: field_of_study, aliases: [informatik]}
   Finance: {category: business, aliases: [finanzen, controlling, accounting, rechnungswesen]}
   Marketing: {category: business, aliases: [online marketing, digital marketing]}
   Sales: {category: business, aliases: [vertrieb]}
@@ -122,13 +123,13 @@ skills:
   Requirements Engineering: {category: business, aliases: [requirements analysis, anforderungsmanagement, anforderungsanalyse]}
   Product Management: {category: business, aliases: [produktmanagement]}
   Telecommunications: {category: business, aliases: [telekommunikation, telco]}
-  Electrical Engineering: {category: business, aliases: [elektrotechnik]}
-  Mechanical Engineering: {category: business, aliases: [maschinenbau]}
-  Industrial Engineering: {category: business, aliases: [wirtschaftsingenieurwesen, industrial engineering and management]}
-  Chemical Engineering: {category: business, aliases: [chemieingenieurwesen, verfahrenstechnik, process engineering]}
-  Materials Science: {category: business, aliases: [materialwissenschaft, werkstoffwissenschaft]}
-  Physics: {category: business, aliases: [physik]}
-  Mathematics: {category: business, aliases: [mathematik, math, maths]}
+  Electrical Engineering: {category: field_of_study, aliases: [elektrotechnik]}
+  Mechanical Engineering: {category: field_of_study, aliases: [maschinenbau]}
+  Industrial Engineering: {category: field_of_study, aliases: [wirtschaftsingenieurwesen, industrial engineering and management]}
+  Chemical Engineering: {category: field_of_study, aliases: [chemieingenieurwesen, verfahrenstechnik, process engineering]}
+  Materials Science: {category: field_of_study, aliases: [materialwissenschaft, werkstoffwissenschaft]}
+  Physics: {category: field_of_study, aliases: [physik]}
+  Mathematics: {category: field_of_study, aliases: [mathematik, math, maths]}
 
   # --- spoken languages -----------------------------------------------------------------
   German: {category: language, aliases: [deutsch, deutschkenntnisse, german language, fließend deutsch, business german]}

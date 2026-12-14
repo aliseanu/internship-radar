@@ -14,7 +14,7 @@ def test_real_taxonomy_loads_without_alias_conflicts(taxonomy: Taxonomy) -> None
     assert len(taxonomy.categories) > 50
     assert set(taxonomy.categories.values()) <= {
         "programming", "data", "ai_ml", "cloud_devops", "software", "tools", "business",
-        "language",
+        "field_of_study", "language",
     }  # fmt: skip
 
 
