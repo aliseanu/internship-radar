@@ -1,0 +1,400 @@
+{
+  "model": "gemini:gemini-3.5-flash-lite",
+  "prompt_version": 1,
+  "responses": {
+    "capgemini/4103833101": {
+      "job_kind": "working_student",
+      "topic": "business",
+      "start_date": "",
+      "start_asap": true,
+      "duration_months_min": 6,
+      "duration_months_max": 6,
+      "deadline": "",
+      "language": "de",
+      "remote": "hybrid",
+      "skills_must": [
+        "Economics",
+        "Business Engineering",
+        "MS Office",
+        "MS PowerPoint",
+        "MS Excel",
+        "MS Teams",
+        "MS Sharepoint",
+        "German",
+        "English"
+      ],
+      "skills_nice": [
+        "AI",
+        "Power BI",
+        "CRM Tools"
+      ]
+    },
+    "capgemini/4613422101": {
+      "job_kind": "internship",
+      "topic": "ai",
+      "start_date": "",
+      "start_asap": false,
+      "duration_months_min": 3,
+      "duration_months_max": 0,
+      "deadline": "",
+      "language": "de",
+      "remote": "hybrid",
+      "skills_must": [
+        "Informatik",
+        "Wirtschaftsinformatik",
+        "Data Science",
+        "Mathematik",
+        "Statistik",
+        "Data Analytics",
+        "Data Engineering",
+        "Data Visualisierung",
+        "AI/Machine Learning",
+        "Generative AI",
+        "Python",
+        "SQL",
+        "Cloud-Technologien",
+        "German",
+        "English"
+      ],
+      "skills_nice": []
+    },
+    "celonis/8046316003": {
+      "job_kind": "working_student",
+      "topic": "business",
+      "start_date": "",
+      "start_asap": false,
+      "duration_months_min": 0,
+      "duration_months_max": 0,
+      "deadline": "",
+      "language": "en",
+      "remote": "onsite",
+      "skills_must": [
+        "Business",
+        "Economics",
+        "Sales Operations",
+        "SaaS",
+        "Consulting",
+        "Investment Banking",
+        "MS Excel",
+        "PPT",
+        "G-suite",
+        "English"
+      ],
+      "skills_nice": [
+        "Salesforce"
+      ]
+    },
+    "celonis/8068519003": {
+      "job_kind": "thesis",
+      "topic": "data",
+      "start_date": "",
+      "start_asap": false,
+      "duration_months_min": 6,
+      "duration_months_max": 6,
+      "deadline": "",
+      "language": "en",
+      "remote": "hybrid",
+      "skills_must": [
+        "Computer Science",
+        "Data Science",
+        "Mathematics",
+        "Business Informatics",
+        "Process Mining",
+        "Data Analytics",
+        "PowerBI",
+        "Tableau",
+        "Qlik",
+        "Python",
+        "Java",
+        "C++",
+        "Databases",
+        "ETL",
+        "English"
+      ],
+      "skills_nice": [
+        "SAP",
+        "Oracle",
+        "Object-centric process mining",
+        "German"
+      ]
+    },
+    "databricks/8145776002": {
+      "job_kind": "internship",
+      "topic": "product",
+      "start_date": "",
+      "start_asap": false,
+      "duration_months_min": 3,
+      "duration_months_max": 3,
+      "deadline": "",
+      "language": "en",
+      "remote": "unknown",
+      "skills_must": [
+        "Computer Science",
+        "SQL",
+        "Python"
+      ],
+      "skills_nice": []
+    },
+    "infineon/563808972372623": {
+      "job_kind": "internship",
+      "topic": "business",
+      "start_date": "2027-02-15",
+      "start_asap": false,
+      "duration_months_min": 0,
+      "duration_months_max": 0,
+      "deadline": "2027-01-17",
+      "language": "de",
+      "remote": "onsite",
+      "skills_must": [],
+      "skills_nice": []
+    },
+    "infineon/563808972397594": {
+      "job_kind": "thesis",
+      "topic": "hardware",
+      "start_date": "",
+      "start_asap": false,
+      "duration_months_min": 0,
+      "duration_months_max": 0,
+      "deadline": "",
+      "language": "de",
+      "remote": "hybrid",
+      "skills_must": [
+        "Material Sciences",
+        "Materials Engineering",
+        "Mechanical Engineering",
+        "Process Engineering",
+        "Chemistry",
+        "Physics",
+        "Microsoft Office",
+        "German",
+        "English"
+      ],
+      "skills_nice": [
+        "Design of Experiments",
+        "Semiconductor Packaging",
+        "Material Characterization",
+        "Statistical Data Analysis"
+      ]
+    },
+    "infineon/563808972492158": {
+      "job_kind": "working_student",
+      "topic": "business",
+      "start_date": "",
+      "start_asap": false,
+      "duration_months_min": 0,
+      "duration_months_max": 0,
+      "deadline": "",
+      "language": "en",
+      "remote": "unknown",
+      "skills_must": [
+        "Business Administration",
+        "Marketing",
+        "Project Management",
+        "Engineering",
+        "Information Technology",
+        "Microsoft Office",
+        "Excel",
+        "PowerPoint",
+        "English"
+      ],
+      "skills_nice": [
+        "SharePoint",
+        "Confluence"
+      ]
+    },
+    "telekom/563465374973914": {
+      "job_kind": "internship",
+      "topic": "business",
+      "start_date": "",
+      "start_asap": true,
+      "duration_months_min": 6,
+      "duration_months_max": 6,
+      "deadline": "",
+      "language": "de",
+      "remote": "unknown",
+      "skills_must": [
+        "Business Administration",
+        "Economics",
+        "Business Informatics",
+        "German",
+        "English",
+        "MS Office",
+        "Excel",
+        "PowerPoint"
+      ],
+      "skills_nice": [
+        "Consulting",
+        "Accounting",
+        "Controlling"
+      ]
+    },
+    "telekom/563465375017141": {
+      "job_kind": "working_student",
+      "topic": "software",
+      "start_date": "",
+      "start_asap": true,
+      "duration_months_min": 0,
+      "duration_months_max": 0,
+      "deadline": "",
+      "language": "de",
+      "remote": "hybrid",
+      "skills_must": [
+        "Business Informatics",
+        "Informatics",
+        "Physics",
+        "Mathematics",
+        "Software Development",
+        "Java",
+        "Object-Oriented Programming",
+        "German",
+        "English"
+      ],
+      "skills_nice": [
+        "Design Patterns",
+        "SOLID",
+        "Issue Management",
+        "Unit Testing",
+        "Version Control",
+        "Web Development",
+        "Java Swing",
+        "JavaFX",
+        "Integration Testing"
+      ]
+    },
+    "vodafone/563018675577161": {
+      "job_kind": "working_student",
+      "topic": "ai",
+      "start_date": "",
+      "start_asap": true,
+      "duration_months_min": 0,
+      "duration_months_max": 0,
+      "deadline": "",
+      "language": "de",
+      "remote": "hybrid",
+      "skills_must": [
+        "Computer Science",
+        "Physics",
+        "Mathematics",
+        "Statistics",
+        "Python",
+        "German",
+        "English"
+      ],
+      "skills_nice": [
+        "Machine Learning",
+        "Deep Learning",
+        "Generative AI",
+        "Data Science"
+      ]
+    },
+    "vodafone/563018675606547": {
+      "job_kind": "internship",
+      "topic": "business",
+      "start_date": "",
+      "start_asap": true,
+      "duration_months_min": 3,
+      "duration_months_max": 6,
+      "deadline": "",
+      "language": "de",
+      "remote": "unknown",
+      "skills_must": [
+        "Sicherheitstechnik",
+        "German",
+        "English"
+      ],
+      "skills_nice": []
+    },
+    "vodafone/563018687569411": {
+      "job_kind": "working_student",
+      "topic": "business",
+      "start_date": "2025-09-15",
+      "start_asap": false,
+      "duration_months_min": 0,
+      "duration_months_max": 0,
+      "deadline": "",
+      "language": "de",
+      "remote": "hybrid",
+      "skills_must": [
+        "Economics",
+        "Marketing",
+        "Communication",
+        "MS Office",
+        "German",
+        "English"
+      ],
+      "skills_nice": []
+    },
+    "vodafone/563018687652949": {
+      "job_kind": "internship",
+      "topic": "software",
+      "start_date": "",
+      "start_asap": true,
+      "duration_months_min": 5,
+      "duration_months_max": 6,
+      "deadline": "",
+      "language": "de",
+      "remote": "hybrid",
+      "skills_must": [
+        "Technical or Computer Science degree",
+        "Cloud Technologies",
+        "IoT",
+        "IP Networks",
+        "Databases",
+        "APIs",
+        "German",
+        "English"
+      ],
+      "skills_nice": [
+        "Software Development",
+        "Node.js",
+        "Linux",
+        "Python",
+        "Git",
+        "PM2",
+        "Uvicorn",
+        "Nginx"
+      ]
+    },
+    "vodafone/563018695260195": {
+      "job_kind": "internship",
+      "topic": "business",
+      "start_date": "2026-02-02",
+      "start_asap": true,
+      "duration_months_min": 5,
+      "duration_months_max": 6,
+      "deadline": "",
+      "language": "de",
+      "remote": "hybrid",
+      "skills_must": [
+        "Media Studies",
+        "Communication Studies",
+        "Photo Editing",
+        "Video Editing",
+        "Content Creation",
+        "German",
+        "English"
+      ],
+      "skills_nice": []
+    },
+    "vodafone/563018697436096": {
+      "job_kind": "working_student",
+      "topic": "business",
+      "start_date": "",
+      "start_asap": false,
+      "duration_months_min": 0,
+      "duration_months_max": 0,
+      "deadline": "",
+      "language": "de",
+      "remote": "unknown",
+      "skills_must": [
+        "Business",
+        "Marketing",
+        "PowerPoint",
+        "Excel",
+        "German",
+        "English"
+      ],
+      "skills_nice": []
+    }
+  }
+}
