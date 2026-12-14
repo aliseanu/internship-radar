@@ -27,7 +27,7 @@ def skip_reason(message: MailMessage, rules: MailRules) -> str | None:
     for part in rules.skip_subject_parts:
         if part.lower() in subject:
             return f"subject matches '{part}'"
-    # The sender alone is weak evidence: one company, for example, sends receipt confirmations and job
+    # The sender alone is weak evidence: some companies send receipt confirmations and job
     # alerts from the same "jobalerts" domain. An application word in the subject wins.
     if any(word.lower() in subject for word in rules.keep_subject_parts):
         return None

@@ -5,10 +5,21 @@ import logging
 from dataclasses import dataclass
 from datetime import UTC, date, datetime
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 
-from radar.applications import ARTIFACT_STATUS, AppRef, Status, parse_appointment
+from radar.applications import (
+    ARTIFACT_STATUS,
+    Appointment,
+    AppRef,
+    Status,
+    keep_appointment,
+    mail_status,
+    next_status,
+    parse_appointment,
+)
 from radar.db.repository import Conn
+from radar.mail.classify import MailClassification
+from radar.mail.message import MailMessage
 
 log = logging.getLogger(__name__)
 
@@ -21,10 +32,141 @@ def application_refs(conn: Conn) -> list[AppRef]:
 
 
 def processed_mail_ids(conn: Conn, ids: list[str]) -> set[str]:
+    """Mails a run must not look at again. Failed ones are retried in the next run."""
     rows = conn.execute(
-        "SELECT gmail_id FROM mail_messages WHERE gmail_id = ANY(%s)", (ids,)
+        "SELECT gmail_id FROM mail_messages WHERE gmail_id = ANY(%s) AND outcome <> 'failed'",
+        (ids,),
     ).fetchall()
     return {r[0] for r in rows}
+
+
+def save_mail(
+    conn: Conn,
+    message: MailMessage,
+    *,
+    outcome: Literal["skipped", "classified", "failed"],
+    skip_reason: str | None = None,
+    classification: MailClassification | None = None,
+    model: str | None = None,
+    duration_ms: int | None = None,
+    error: str | None = None,
+    application_id: int | None = None,
+) -> None:
+    """Store what the tracker found out about a mail. The body is never stored, and of the
+    sender only the domain (no personal address of a recruiter)."""
+    c = classification
+    conn.execute(
+        """
+        INSERT INTO mail_messages (gmail_id, thread_id, received_at, sender_domain, subject,
+            outcome, skip_reason, is_application_mail, status, company, job_title, appointment,
+            reason, model, duration_ms, error, application_id)
+        VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+        ON CONFLICT (gmail_id) DO UPDATE SET
+            outcome = EXCLUDED.outcome, skip_reason = EXCLUDED.skip_reason,
+            is_application_mail = EXCLUDED.is_application_mail, status = EXCLUDED.status,
+            company = EXCLUDED.company, job_title = EXCLUDED.job_title,
+            appointment = EXCLUDED.appointment, reason = EXCLUDED.reason,
+            model = EXCLUDED.model, duration_ms = EXCLUDED.duration_ms, error = EXCLUDED.error,
+            application_id = EXCLUDED.application_id, processed_at = now()
+        """,
+        (
+            message.gmail_id,
+            message.thread_id,
+            message.received_at,
+            message.sender_domain,
+            message.subject,
+            outcome,
+            skip_reason,
+            c.ist_bewerbungsmail if c else None,
+            c.status if c else None,
+            c.firma if c else None,
+            c.stelle if c else None,
+            c.termin if c else None,
+            c.begruendung if c else None,
+            model,
+            duration_ms,
+            error,
+            application_id,
+        ),
+    )
+
+
+@dataclass(frozen=True)
+class Change:
+    """What one mail changed in one application."""
+
+    application_id: int
+    company_name: str
+    title: str
+    old: Status
+    new: Status
+    appointment: Appointment | None = None  # set when the mail brought a new appointment
+
+
+def apply_mail(
+    conn: Conn, application_id: int, c: MailClassification, message: MailMessage, today: date
+) -> Change | None:
+    """Apply the status rules of `radar.applications` to one assigned mail.
+
+    The status only moves forward (or to a final status); the same status again only adds a
+    history entry. A new appointment is kept when it is ahead and not earlier than a current one.
+    Returns the change, or None when the application stays as it was.
+    """
+    row = conn.execute(
+        "SELECT company_name, title, status, appointment_date, appointment_time "
+        "FROM applications WHERE id = %s FOR UPDATE",
+        (application_id,),
+    ).fetchone()
+    if row is None:
+        return None
+    company, title, current, appt_day, appt_time = row
+    new = mail_status(c.status)
+    target = next_status(current, new) if new else None
+    before = Appointment(appt_day, appt_time) if appt_day else None
+    proposed = parse_appointment(c.termin)
+    after = keep_appointment(before, proposed, today) if proposed else before
+    appointment_changed = after != before
+
+    if target or appointment_changed:
+        kind = "Interview" if c.status == "interview_einladung" else "Termin"
+        conn.execute(
+            """
+            UPDATE applications SET status = %s, appointment_date = %s, appointment_time = %s,
+                appointment_kind = CASE WHEN %s THEN %s ELSE appointment_kind END,
+                updated_at = now()
+            WHERE id = %s
+            """,
+            (
+                target or current,
+                after.day if after else None,
+                after.at if after else None,
+                appointment_changed,
+                kind,
+                application_id,
+            ),
+        )
+    if new is not None and (target is not None or new == current):
+        conn.execute(
+            "INSERT INTO application_events (application_id, occurred_on, status, note, source, "
+            "gmail_id) VALUES (%s, %s, %s, %s, 'mail', %s)",
+            (
+                application_id,
+                message.received_at.astimezone().date(),
+                target or current,
+                c.begruendung[:300],
+                message.gmail_id,
+            ),
+        )
+    if not target and not appointment_changed:
+        return None
+    return Change(
+        application_id,
+        company,
+        title,
+        current,
+        target or current,
+        after if appointment_changed else None,
+    )
 
 
 def _domain_of(address: str) -> str:
@@ -119,6 +261,7 @@ class ApplicationRow:
     last_change: date | None
     appointment: str
     note: str
+    changed_recently: bool  # a mail changed status or appointment in the last 24 hours
 
 
 def overview(conn: Conn) -> list[ApplicationRow]:
@@ -130,7 +273,10 @@ def overview(conn: Conn) -> list[ApplicationRow]:
                         coalesce(' ' || to_char(a.appointment_time, 'HH24:MI'), '') ||
                         CASE WHEN a.appointment_kind <> '' THEN ' (' || a.appointment_kind || ')'
                              ELSE '' END, ''),
-               a.note
+               a.note,
+               EXISTS (SELECT 1 FROM application_events e
+                       WHERE e.application_id = a.id AND e.source = 'mail'
+                         AND e.created_at > now() - interval '24 hours')
         FROM applications a
         ORDER BY a.updated_at DESC, a.id
         """

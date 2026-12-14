@@ -6,7 +6,7 @@ structured requirements with an LLM, and matches every posting against a candida
 an explainable rating. The data is exposed to AI agents through an MCP server and to humans
 through a Streamlit dashboard.
 
-> **Status:** work in progress (M4 of 7). This README only describes what is already implemented;
+> **Status:** work in progress (M5 of 8). This README only describes what is already implemented;
 > see the roadmap below and [`CHANGELOG.md`](CHANGELOG.md) for details per milestone.
 
 ## Roadmap
@@ -17,9 +17,10 @@ through a Streamlit dashboard.
 | M2 | Source adapters (Greenhouse, Eightfold, Workday), history tracking, run log | ✅ done (`m2`) |
 | M3 | LLM enrichment with structured output, skill normalisation, evaluation set | ✅ done (`m3`) |
 | M4 | Explainable profile matching | ✅ done (`m4`) |
-| M5 | Streamlit dashboard | ⏳ next |
-| M6 | MCP server for agents | planned |
-| M7 | Daily automation, documentation | planned |
+| M5 | Application tracker: Gmail (read-only) + local model | ⏳ in progress |
+| M6 | Dashboard (local web app) | planned |
+| M7 | MCP server for agents | planned |
+| M8 | Daily automation, documentation | planned |
 
 ## Why
 
@@ -174,6 +175,55 @@ lists the required skills that are missing most often in fitting postings.
 
 [`config/focus.yaml`](config/focus.yaml) defines the project's focus: titles such as school
 internships or occupational safety are not stored, enriched or rated.
+
+## Application tracker
+
+Tracks your own applications: reads application mails from Gmail (**read-only**, scope
+`gmail.readonly`), classifies each mail with a **local model** (Ollama, e.g. `qwen3.5:4b` on a
+CPU-only mini PC) and updates the status of the matching application. Mail text never leaves
+your network: the code refuses a cloud model for mails unless `ALLOW_MAIL_TO_CLOUD=true`. The
+database keeps subject, sender domain and the model's answer, never the mail body or a
+recruiter's address.
+
+Status flow: `gefunden -> beworben -> eingangsbestaetigung / in_pruefung / rueckfrage ->
+interview_einladung -> zusage`, plus `absage` and `zurueckgezogen`, which end a process at any
+time. A status never moves backwards; when a mail cannot be assigned to exactly one application,
+nothing is changed.
+
+```powershell
+uv run python -m radar applications import   # once: applications from the old tracker export
+uv run python -m radar mail login            # once: browser consent, read-only
+uv run python -m radar mail check            # daily: new mails since the last run
+uv run python -m radar applications list     # overview, NEU = changed in the last 24 hours
+```
+
+How a run works: Gmail search for application words since the last successful run (minus one
+day; first run: `MAIL_FIRST_RUN_DAYS`, default 90) -> mails handled before are skipped by Gmail
+id -> rule-based pre-filter for job alerts and newsletters ([`config/mail.yaml`](config/mail.yaml))
+-> local model with a JSON schema -> assignment to an application -> status rules. Every mail is
+stored on its own, so an interrupted run keeps its work; mails the model failed on are retried
+next time.
+
+`radar mail test` checks the classifier against applications whose status you know
+(`referenz/referenz.csv`, private) and writes a report per round.
+
+### Daily mail run (Windows Task Scheduler)
+
+[`scripts/daily-mail-check.ps1`](scripts/daily-mail-check.ps1) runs the check and appends the
+output to `data/logs/mail-check.log`. Register it once in PowerShell (adjust the time):
+
+```powershell
+$script = Join-Path (Get-Location) "scripts\daily-mail-check.ps1"
+$action = New-ScheduledTaskAction -Execute "powershell.exe" -Argument "-NoProfile -ExecutionPolicy Bypass -File `"$script`"" -WorkingDirectory (Get-Location)
+$trigger = New-ScheduledTaskTrigger -Daily -At 07:30
+$settings = New-ScheduledTaskSettingsSet -StartWhenAvailable -ExecutionTimeLimit (New-TimeSpan -Hours 3)
+Register-ScheduledTask -TaskName "Praktikums-Radar Mail-Check" -Action $action -Trigger $trigger -Settings $settings
+```
+
+`-StartWhenAvailable` catches up a run that was missed because the PC was off. Start it by hand
+with `Start-ScheduledTask "Praktikums-Radar Mail-Check"`. While the Google OAuth app is in
+"Testing" status, the Gmail login expires after 7 days; switch it to "In production" (no review
+needed for your own account) so the daily run keeps working.
 
 ## Sources
 

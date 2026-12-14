@@ -15,6 +15,14 @@ tagged in git (`m1`, `m2`, ...).
   application statuses (`radar mail reference-template | test`).
 - LLM provider per task (`LLM_PROVIDER`, `LLM_PROVIDER_MAIL`); mails never go to a cloud model
   unless explicitly allowed. Ollama options `think`, `num_ctx`, `num_predict`, own timeout.
+- Daily mail run `radar mail check`: only mails since the last run, status rules and
+  appointments applied, changes and an overview with `NEU` markers;
+  `scripts/daily-mail-check.ps1` for Windows Task Scheduler.
+
+### Fixed
+- Pre-filter: an application word in the subject now beats the sender rules (one company sends
+  receipt confirmations and job alerts from the same "jobalerts" domain). New search term
+  `applying`.
 
 ## [m4] – 2026-12-14 – Explainable profile matching
 

@@ -46,12 +46,22 @@ def list_cmd() -> None:
     if not rows:
         typer.echo("No applications yet. Import them with `radar applications import`.")
         return
+    _print_overview(rows)
+
+
+def _print_overview(rows: list[app_db.ApplicationRow]) -> None:
+    """One line per application; `NEU` marks a change by a mail in the last 24 hours."""
+    typer.echo(f"     {'status':21} {'changed':10}  application")
     for r in rows:
-        changed = r.last_change.isoformat() if r.last_change else "          "
+        changed = r.last_change.isoformat() if r.last_change else ""
         title = f" - {r.title}" if r.title else ""
-        typer.echo(f"{r.status:21} {changed}  {r.company_name}{title}")
+        line = f"{'NEU' if r.changed_recently else '':4} {r.status:21} {changed:10}  "
+        line += f"{r.company_name}{title}"
+        typer.secho(
+            line, bold=r.changed_recently, fg=typer.colors.GREEN if r.changed_recently else None
+        )
         if r.appointment:
-            typer.echo(f"{'':33}Termin: {r.appointment}")
+            typer.echo(f"{'':39}Termin: {r.appointment}")
 
 
 # ---------------------------------------------------------------------------------------------
@@ -80,6 +90,88 @@ def login_cmd() -> None:
         typer.secho(str(exc), fg=typer.colors.RED, err=True)
         raise typer.Exit(code=2) from exc
     typer.echo(f"Gmail login stored in {settings.gmail_token_file} (read-only).")
+
+
+@mail_app.command("check")
+def check_cmd(
+    limit: int = typer.Option(500, "--limit", min=1, help="Max mails to look at in one run."),
+) -> None:
+    """Daily run: new application mails since the last run -> local model -> your applications.
+
+    Read-only on Gmail. Mail contents go only to LLM_PROVIDER_MAIL (local Ollama by default);
+    the database keeps subject, sender domain and the model's answer, never the mail body.
+    """
+    from datetime import UTC, datetime
+
+    from radar.llm import CloudNotAllowedError, create_provider
+    from radar.mail.gmail import GmailAuthError, GmailReader, load_credentials
+    from radar.mail.prefilter import load_rules
+    from radar.pipeline.mail_check import run_mail_check
+
+    settings = get_settings()
+    try:
+        provider = create_provider(settings, "mail")
+        creds = load_credentials(
+            settings.gmail_credentials_file, settings.gmail_token_file, interactive=False
+        )
+    except (CloudNotAllowedError, GmailAuthError) as exc:
+        typer.secho(str(exc), fg=typer.colors.RED, err=True)
+        raise typer.Exit(code=2) from exc
+    if provider is None:
+        typer.secho("LLM_PROVIDER_MAIL=none: nothing to do.", fg=typer.colors.RED, err=True)
+        raise typer.Exit(code=2)
+
+    def progress(number: int, total: int) -> None:
+        typer.echo(f"  mail {number}/{total}")
+
+    reader = GmailReader(creds)
+    try:
+        with _connect() as conn:
+            summary = run_mail_check(
+                conn,
+                reader,
+                provider,
+                load_rules(settings.config_dir / "mail.yaml"),
+                now=datetime.now(UTC),
+                first_run_days=settings.mail_first_run_days,
+                max_chars=settings.mail_max_chars,
+                limit=limit,
+                on_mail=progress,
+            )
+            rows = app_db.overview(conn)
+    except GmailAuthError as exc:
+        typer.secho(f"Gmail: {exc}", fg=typer.colors.RED, err=True)
+        raise typer.Exit(code=1) from exc
+    finally:
+        reader.close()
+        provider.close()
+
+    s = summary
+    typer.echo(
+        f"\nMails since {s.since.astimezone():%Y-%m-%d %H:%M}: {s.found} found, "
+        f"{s.already_known} already handled, {s.skipped} skipped by the pre-filter, "
+        f"{s.classified} judged by the model ({s.average_seconds:.1f} s each), {s.failed} failed."
+    )
+    typer.echo(
+        f"Application mails: {s.application_mails}, of which {s.unassigned} could not be "
+        "assigned to an application (nothing changed for those)."
+    )
+    if s.changes:
+        typer.secho("\nChanges:", bold=True)
+        for ch in s.changes:
+            title = f" - {ch.title}" if ch.title else ""
+            what = f"{ch.old} -> {ch.new}" if ch.old != ch.new else ch.new
+            appt = f", Termin {ch.appointment.day}" if ch.appointment else ""
+            if ch.appointment and ch.appointment.at:
+                appt += f" {ch.appointment.at:%H:%M}"
+            typer.secho(f"  {ch.company_name}{title}: {what}{appt}", fg=typer.colors.GREEN)
+    else:
+        typer.echo("\nNo changes.")
+    typer.echo("")
+    _print_overview(rows)
+    if s.stopped:
+        typer.secho(f"\nStopped early: {s.stopped}", fg=typer.colors.RED, err=True)
+        raise typer.Exit(code=1)
 
 
 @mail_app.command("reference-template")
