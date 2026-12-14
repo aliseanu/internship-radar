@@ -22,6 +22,13 @@ profile/*
 !profile/profile.example.yaml
 
 
+# Private application tracking: real applications, mails, Gmail credentials
+referenz/
+bewerbung-dashboard/
+credentials.json
+token.json
+secrets/
+
 # Local data and caches
 data/
 *.db
