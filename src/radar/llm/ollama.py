@@ -14,11 +14,13 @@ class OllamaProvider(LLMProvider):
         model: str,
         *,
         num_ctx: int | None = None,
+        num_predict: int | None = None,
         think: bool | None = None,
         **kwargs: Any,
     ) -> None:
         super().__init__(**kwargs)
         self._num_ctx = num_ctx
+        self._num_predict = num_predict
         self._think = think
         self._url = base_url.rstrip("/") + "/api/chat"
         self.model_id = f"ollama:{model}"
@@ -28,6 +30,9 @@ class OllamaProvider(LLMProvider):
         options: dict[str, Any] = {"temperature": 0}
         if self._num_ctx is not None:
             options["num_ctx"] = self._num_ctx
+        if self._num_predict is not None:
+            # Upper bound for the answer: a model stuck in whitespace ends instead of timing out.
+            options["num_predict"] = self._num_predict
         body: dict[str, Any] = {
             "model": self._model,
             "messages": [

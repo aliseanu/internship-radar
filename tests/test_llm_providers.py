@@ -147,13 +147,13 @@ def test_factory() -> None:
 def test_ollama_sends_think_and_context_options(respx_mock: respx.MockRouter) -> None:
     route = respx_mock.post(OLLAMA).respond(200, json={"message": {"content": "{}"}})
     provider = OllamaProvider(
-        "http://ollama.test", "m", num_ctx=8192, think=False, timeout_seconds=5,
+        "http://ollama.test", "m", num_ctx=8192, num_predict=512, think=False, timeout_seconds=5,
         min_interval_seconds=0,
     )  # fmt: skip
     provider.extract_json("s", "u", SCHEMA)
     body = json.loads(route.calls.last.request.content)
     assert body["think"] is False and body["stream"] is False
-    assert body["options"] == {"temperature": 0, "num_ctx": 8192}
+    assert body["options"] == {"temperature": 0, "num_ctx": 8192, "num_predict": 512}
 
 
 def test_think_can_be_left_out(respx_mock: respx.MockRouter) -> None:

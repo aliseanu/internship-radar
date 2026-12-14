@@ -46,6 +46,7 @@ class Settings(BaseSettings):
     # Small CPU-only models are slow (about 5-30 s per mail) and must not "think" first.
     ollama_timeout_seconds: float = Field(default=300.0, gt=0)
     ollama_num_ctx: int = Field(default=8192, ge=1024)
+    ollama_num_predict: int = Field(default=512, ge=64)
     ollama_think: bool | None = Field(
         default=False, description="Sent as `think`; None leaves it out for models without it."
     )

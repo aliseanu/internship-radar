@@ -56,8 +56,11 @@ def create_provider(settings: Settings, task: Task = "enrich") -> LLMProvider | 
             settings.ollama_base_url,
             settings.ollama_model,
             num_ctx=settings.ollama_num_ctx,
+            num_predict=settings.ollama_num_predict,
             think=settings.ollama_think,
             timeout_seconds=settings.ollama_timeout_seconds,
             min_interval_seconds=0,  # local server: no rate limit, the CPU paces itself
+            # A timeout already took up to 300 s; retrying four more times would block for 25 min.
+            max_attempts=2,
         )
     return None

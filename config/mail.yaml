@@ -1,0 +1,62 @@
+# Application tracker: which mails are looked at. Adapted from the rules of the earlier tracker. Gmail search terms are combined with OR; the search is case-insensitive.
+search_terms:
+  - Bewerbung
+  - Bewerbungen
+  - application
+  - Eingangsbestätigung
+  - '"Ihre Bewerbung"'
+  - '"your application"'
+  - Vorstellungsgespräch
+  - interview
+  - Einladung
+  - Termin
+  - Absage
+  - leider
+  - unfortunately
+  - '"nicht berücksichtigen"'
+  - Zusage
+  - Angebot
+  - offer
+  - Vertrag
+  - Rückfrage
+  - Onlinetest
+  - '"Online-Test"'
+  - Assessment
+
+# Rule-based pre-filter: these mails are skipped without asking the model (it needs 5-30 s per
+# mail on a CPU). Matching is case-insensitive substring matching.
+skip_sender_parts:
+  - jobalert
+  - job-alert
+  - jobs-noreply@linkedin.com
+  - jobs-listings@linkedin.com
+  - newsletter
+  - news@
+  - marketing@
+  - alert@indeed
+  - noreply@stepstone
+  - info@xing.com
+skip_subject_parts:
+  - job-alert
+  - jobalert
+  - neue jobs
+  - new jobs
+  - jobs für dich
+  - jobs for you
+  - stellenangebote für dich
+  - jobempfehlung
+  - recommended jobs
+  - passende jobs
+  - newsletter
+  - webinar
+# Mails with a List-Unsubscribe header are mass mailings. They are skipped unless the subject
+# contains one of these words (some applicant tracking systems add the header as well).
+keep_mass_mail_subject_parts:
+  - bewerbung
+  - application
+  - interview
+  - absage
+  - eingangsbestätigung
+  - vorstellungsgespräch
+  - einladung
+  - assessment
