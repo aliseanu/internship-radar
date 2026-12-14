@@ -147,7 +147,8 @@ def enrich_cmd(
     typer.echo(
         f"Run {summary.run_id}: {summary.status} with {summary.model} - "
         f"{summary.enriched} enriched, {summary.failed} invalid answers, "
-        f"{summary.skills_linked} skills linked, {max(remaining, 0)} still pending, "
+        f"{summary.skills_linked} skills linked, {summary.skipped_focus} outside focus, "
+        f"{max(remaining - summary.skipped_focus, 0)} still pending, "
         f"{provider.request_count} LLM requests."
     )
     if summary.new_unmapped:

@@ -20,6 +20,7 @@ from pydantic import ValidationError
 
 from radar.db import enrichment as db
 from radar.db import repository as repo
+from radar.filters import is_relevant_title
 from radar.llm.base import LLMError, LLMProvider, LLMStopError
 from radar.llm.prompts import PROMPT_VERSION, SYSTEM_PROMPT, PostingInput, build_user_prompt
 from radar.llm.schema import EXTRACTION_JSON_SCHEMA, Extraction
@@ -40,6 +41,7 @@ class EnrichSummary:
     enriched: int = 0
     failed: int = 0
     skills_linked: int = 0
+    skipped_focus: int = 0  # title outside config/focus.yaml, not sent to the LLM
     new_unmapped: set[str] = field(default_factory=set)
     stopped_reason: str | None = None
 
@@ -74,6 +76,9 @@ def run_enrich(
 
         consecutive_failures = 0
         for job in jobs:
+            if not is_relevant_title(job.title):
+                summary.skipped_focus += 1
+                continue
             prompt = build_user_prompt(
                 PostingInput(
                     title=job.title,

@@ -38,3 +38,21 @@ def test_relevant_titles(title: str) -> None:
 )
 def test_irrelevant_titles(title: str) -> None:
     assert not is_relevant_title(title)
+
+
+@pytest.mark.parametrize(
+    "title",
+    [
+        "Gruppenpraktikum BWL (f/m/div) - Februar 2027",
+        "Schülerpraktikum IT",
+        "Praktikant Arbeitssicherheit (m/w/d)",
+        "Werkstudent - Chemical Engineering in Power Electronics",
+    ],
+)
+def test_titles_outside_the_project_focus_are_dropped(title: str) -> None:
+    assert not is_relevant_title(title)
+
+
+def test_focus_exclusions_can_be_passed_explicitly() -> None:
+    assert is_relevant_title("Praktikant Arbeitssicherheit", focus_exclusions=())
+    assert not is_relevant_title("Praktikum Data", focus_exclusions=("data",))

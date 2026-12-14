@@ -1,0 +1,22 @@
+# Project focus: a radar for tech / business-IT roles for university students.
+#
+# Postings whose title contains one of these words (case-insensitive substring) are not stored by
+# `radar fetch` and not sent to the LLM by `radar enrich`. This saves requests and free-tier
+# quota. Keep the list short and obvious: the topic of a posting is often only visible in its
+# text, so anything doubtful is better left to the LLM and the profile match.
+#
+# Personal preferences (topics, places, skills) belong in the private profile, not here.
+
+exclude_title_words:
+  # school pupils, not university students
+  - schüler
+  - pupil
+  - gruppenpraktikum
+  # clearly outside a tech / business-IT career
+  - arbeitssicherheit
+  - occupational safety
+  - chemie
+  - chemistry
+  - chemical
+  - facility
+  - gebäudemanagement
