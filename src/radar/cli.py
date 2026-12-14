@@ -5,13 +5,34 @@ import logging
 import psycopg
 import typer
 
+from radar.config import EightfoldConfig, GreenhouseConfig, WorkdayConfig, load_companies
 from radar.db.migrate import MigrationError, migrate, migration_status
-from radar.settings import get_settings
+from radar.http import PoliteClient, SourceError
+from radar.pipeline.fetch import TooSoonError, run_fetch
+from radar.settings import Settings, get_settings
 
 app = typer.Typer(
     help="Praktikums-Radar: collect, enrich and match tech internship postings.",
     no_args_is_help=True,
 )
+sources_app = typer.Typer(help="Inspect the configured sources.", no_args_is_help=True)
+app.add_typer(sources_app, name="sources")
+
+
+def _client(settings: Settings) -> PoliteClient:
+    return PoliteClient(
+        settings.user_agent, settings.request_delay_seconds, settings.request_timeout_seconds
+    )
+
+
+def _db_unreachable(exc: Exception) -> typer.Exit:
+    typer.secho(
+        "Cannot connect to PostgreSQL. Is the database running (docker compose up -d) "
+        f"and DATABASE_URL correct?\n{exc}",
+        fg=typer.colors.RED,
+        err=True,
+    )
+    return typer.Exit(code=2)
 
 
 @app.callback()
@@ -39,14 +60,63 @@ def migrate_cmd(
         typer.secho(f"Migration error: {exc}", fg=typer.colors.RED, err=True)
         raise typer.Exit(code=1) from exc
     except psycopg.OperationalError as exc:
-        typer.secho(
-            "Cannot connect to PostgreSQL. Is the database running (docker compose up -d) "
-            f"and DATABASE_URL correct?\n{exc}",
-            fg=typer.colors.RED,
-            err=True,
-        )
-        raise typer.Exit(code=2) from exc
+        raise _db_unreachable(exc) from exc
     if done:
         typer.echo(f"Applied {len(done)} migration(s): " + ", ".join(m.filename for m in done))
     else:
         typer.echo("Database schema is up to date.")
+
+
+@app.command("fetch")
+def fetch_cmd(
+    company: str | None = typer.Option(None, "--company", "-c", help="Only this company slug."),
+    force: bool = typer.Option(
+        False, "--force", help="Ignore the once-per-day limit (manual exception)."
+    ),
+) -> None:
+    """Fetch current postings from all active companies and store them with history."""
+    settings = get_settings()
+    companies = load_companies(settings.config_dir / "companies.yaml")
+    try:
+        with _client(settings) as client:
+            summary = run_fetch(settings.database_url, companies, client, only=company, force=force)
+            requests = client.request_count
+    except TooSoonError as exc:
+        typer.secho(str(exc), fg=typer.colors.YELLOW, err=True)
+        raise typer.Exit(code=3) from exc
+    except psycopg.OperationalError as exc:
+        raise _db_unreachable(exc) from exc
+
+    typer.echo(f"{'company':12} {'status':17} {'found':>5} {'new':>4} {'chg':>4} {'closed':>6}")
+    for o in summary.outcomes:
+        r = o.result
+        line = f"{o.slug:12} {o.status:17} {r.found:5} {r.new:4} {r.changed:4} {r.closed:6}"
+        typer.echo(
+            line + (f"  {o.error[:80]}" if o.error and o.status != "skipped_inactive" else "")
+        )
+    typer.echo(f"Run {summary.run_id}: {summary.status} ({requests} HTTP requests)")
+    if summary.status == "failed":
+        raise typer.Exit(code=1)
+
+
+@sources_app.command("check")
+def sources_check_cmd() -> None:
+    """Check robots.txt for the endpoints of every configured company (one request per host)."""
+    settings = get_settings()
+    companies = load_companies(settings.config_dir / "companies.yaml")
+    with _client(settings) as client:
+        for company in companies:
+            source = company.source
+            if isinstance(source, GreenhouseConfig):
+                url = f"https://boards-api.greenhouse.io/v1/boards/{source.board_token}/jobs"
+            elif isinstance(source, EightfoldConfig):
+                url = f"https://{source.host}/api/pcsx/search"
+            elif isinstance(source, WorkdayConfig):
+                url = f"{source.base_url}/wday/cxs/{source.tenant}/{source.site}/jobs"
+            try:
+                client.ensure_allowed(url)
+                verdict = "allowed"
+            except SourceError as exc:
+                verdict = f"NOT allowed ({type(exc).__name__})"
+            state = "active" if company.active else "inactive"
+            typer.echo(f"{company.slug:12} {state:8} robots.txt: {verdict:30} {url}")

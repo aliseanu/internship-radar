@@ -46,3 +46,12 @@ def empty_database_url() -> Iterator[str]:
 @pytest.fixture
 def migrations_dir() -> Path:
     return PROJECT_ROOT / "sql" / "migrations"
+
+
+@pytest.fixture
+def db_url(empty_database_url: str, migrations_dir: Path) -> str:
+    """URL of a fresh database with all migrations applied."""
+    from radar.db.migrate import migrate
+
+    migrate(empty_database_url, migrations_dir)
+    return empty_database_url

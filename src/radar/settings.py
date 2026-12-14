@@ -18,7 +18,7 @@ class Settings(BaseSettings):
     )
 
     database_url: str = Field(
-        default="postgresql://radar:radar@localhost:5432/radar",
+        default="postgresql://radar:radar@127.0.0.1:5432/radar",
         description="PostgreSQL connection string used by the pipeline.",
     )
     test_database_url: str | None = Field(
