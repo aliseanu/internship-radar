@@ -6,6 +6,16 @@ tagged in git (`m1`, `m2`, ...).
 
 ## [Unreleased]
 
+### Added
+- Application tracker: tables for applications, status history and processed mails
+  (migration `0004_applications.sql`); `radar applications import | list`.
+- Mail classification with a local model (Ollama): cleaning, rule-based pre-filter
+  (`config/mail.yaml`), schema-forced JSON, one retry on invalid answers.
+- Gmail access, read-only (`radar mail login`), and a reference test against known
+  application statuses (`radar mail reference-template | test`).
+- LLM provider per task (`LLM_PROVIDER`, `LLM_PROVIDER_MAIL`); mails never go to a cloud model
+  unless explicitly allowed. Ollama options `think`, `num_ctx`, `num_predict`, own timeout.
+
 ## [m4] – 2026-12-14 – Explainable profile matching
 
 ### Added

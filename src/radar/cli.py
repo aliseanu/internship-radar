@@ -6,7 +6,7 @@ from pathlib import Path
 import psycopg
 import typer
 
-from radar.cli_applications import applications_app
+from radar.cli_applications import applications_app, mail_app
 from radar.config import EightfoldConfig, GreenhouseConfig, WorkdayConfig, load_companies
 from radar.db.migrate import MigrationError, migrate, migration_status
 from radar.evaluation import (
@@ -36,6 +36,7 @@ app = typer.Typer(
 sources_app = typer.Typer(help="Inspect the configured sources.", no_args_is_help=True)
 app.add_typer(sources_app, name="sources")
 app.add_typer(applications_app, name="applications")
+app.add_typer(mail_app, name="mail")
 
 
 def _client(settings: Settings) -> PoliteClient:

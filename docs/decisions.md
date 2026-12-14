@@ -131,3 +131,34 @@ fit. A missing required language is a violated wish instead.
 occupational safety, chemistry) before they cost LLM quota. Personal preferences (topics, places,
 "not for me" words) live in the private profile. Collection stays broad on purpose: the topic of
 a posting is often only visible in its text, not in its title.
+
+## D20 – Application tracker inside the radar, on the same PostgreSQL
+
+The tracker of one's own applications is a module of the radar, not a separate project: an
+application can point to the posting the radar found (`applications.job_id`), and mail
+classification reuses the provider layer, settings and run log. An ORM with SQLite as a start
+was considered. It was not chosen because the target is PostgreSQL anyway (local now, Supabase
+later = a different `DATABASE_URL`); a second SQL dialect would add tests and work for a state
+that is thrown away. Status values are German (`eingangsbestaetigung`, `absage` ...) because
+they are the user's vocabulary and appear as-is in the dashboard.
+
+## D21 – Provider per task; private mails stay local
+
+`LLM_PROVIDER` (public postings) and `LLM_PROVIDER_MAIL` (private mails) are chosen separately.
+Mails go to the local Ollama server by default; a cloud provider is refused in code unless
+`ALLOW_MAIL_TO_CLOUD=true` is set. Only the sender's domain is stored, never names or personal
+addresses of recruiters, and the mail body is not stored at all.
+
+## D22 – Small local model: precise prompt, checks in code
+
+`qwen3.5:4b` on a CPU (about 9 tokens/s, 10-15 s per mail). A first probe with a short prompt
+answered "is not an application mail" for an interview invitation and returned the date as
+free text. Fixes: every field and status defined in the prompt, dates normalised by code, a
+rule-based pre-filter for job alerts and newsletters (saves model time and false alarms),
+`num_predict` as an upper bound for the answer and only one retry after a timeout.
+
+## D23 – Gmail read-only by construction
+
+OAuth scope `gmail.readonly` only; a token with other scopes is refused; the reader class has
+no method that could change the mailbox. The daily run never opens a browser: the one-time
+login (`radar mail login`) creates `secrets/token.json`, which can be copied to the worker.
