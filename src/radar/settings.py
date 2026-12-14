@@ -36,9 +36,14 @@ class Settings(BaseSettings):
     # LLM
     llm_provider: Literal["none", "gemini", "ollama"] = "none"
     gemini_api_key: str | None = None
-    gemini_model: str = "gemini-2.5-flash"
-    ollama_base_url: str = "http://localhost:11434"
+    gemini_model: str = "gemini-3.6-flash"
+    ollama_base_url: str = "http://127.0.0.1:11434"
     ollama_model: str = "qwen2.5:7b"
+    # Free tiers limit requests per minute; one call every 6 s stays below 10 per minute.
+    llm_min_interval_seconds: float = Field(default=6.0, ge=0)
+    llm_timeout_seconds: float = Field(default=120.0, gt=0)
+    # Longer postings are cut; requirements are almost always within the first 15,000 characters.
+    enrich_max_chars: int = Field(default=15_000, ge=1_000)
 
     log_level: str = "INFO"
 
