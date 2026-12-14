@@ -49,6 +49,7 @@ skills:
   Qlik: {category: data, aliases: [qlik sense, qlikview]}
   Excel: {category: data, aliases: [ms excel, microsoft excel, advanced excel]}
   Celonis: {category: data, aliases: [process mining]}
+  KNIME: {category: data}
 
   # --- AI / machine learning ------------------------------------------------------------
   Machine Learning: {category: ai_ml, aliases: [ml, maschinelles lernen]}
@@ -85,9 +86,15 @@ skills:
   Git: {category: software, aliases: [github, gitlab, version control]}
   REST APIs: {category: software, aliases: [rest, rest api, apis, api, restful apis]}
   Testing: {category: software, aliases: [software testing, unit testing, test automation, testautomatisierung]}
-  Object-Oriented Programming: {category: software, aliases: [oop, objektorientierte programmierung]}
-  Embedded Systems: {category: software, aliases: [embedded, eingebettete systeme]}
+  Object-Oriented Programming: {category: software, aliases: [oop, objektorientierte programmierung, object oriented programming]}
+  Embedded Systems: {category: software, aliases: [embedded, eingebettete systeme, embedded programming, embedded software]}
   Microcontrollers: {category: software, aliases: [microcontroller, mikrocontroller]}
+  FPGA: {category: software, aliases: [fpgas]}
+  VHDL: {category: programming}
+  Verilog: {category: programming, aliases: [systemverilog]}
+  Digital Signal Processing: {category: software, aliases: [dsp, signal processing, signalverarbeitung]}
+  PCB Design: {category: software, aliases: [pcb, leiterplattendesign, schaltungsdesign]}
+  Analog Electronics: {category: software, aliases: [analog circuits, analogelektronik, analog design]}
 
   # --- tools ----------------------------------------------------------------------------
   Microsoft Office: {category: tools, aliases: [ms office, office, microsoft 365, ms office 365, office 365, ms-office]}
@@ -115,6 +122,12 @@ skills:
   Product Management: {category: business, aliases: [produktmanagement]}
   Telecommunications: {category: business, aliases: [telekommunikation, telco]}
   Electrical Engineering: {category: business, aliases: [elektrotechnik]}
+  Mechanical Engineering: {category: business, aliases: [maschinenbau]}
+  Industrial Engineering: {category: business, aliases: [wirtschaftsingenieurwesen, industrial engineering and management]}
+  Chemical Engineering: {category: business, aliases: [chemieingenieurwesen, verfahrenstechnik, process engineering]}
+  Materials Science: {category: business, aliases: [materialwissenschaft, werkstoffwissenschaft]}
+  Physics: {category: business, aliases: [physik]}
+  Mathematics: {category: business, aliases: [mathematik, math, maths]}
 
   # --- spoken languages -----------------------------------------------------------------
   German: {category: language, aliases: [deutsch, deutschkenntnisse, german language, fließend deutsch, business german]}
