@@ -1,0 +1,27 @@
+{
+  "status": 200,
+  "error": null,
+  "data": {
+    "positions": [
+      {
+        "id": 563018686584221,
+        "displayJobId": "264411",
+        "name": "Praktikant Culture & Diversity (m/w/d) in Düsseldorf",
+        "locations": [
+          "Düsseldorf, Germany"
+        ],
+        "standardizedLocations": [
+          "Düsseldorf, NRW, DE"
+        ],
+        "postedTs": 1796393300,
+        "department": "Culture & Diversity",
+        "creationTs": 1750232627,
+        "workLocationOption": "onsite",
+        "atsJobId": "264411",
+        "positionUrl": "/careers/job/563018686584221",
+        "location": "Düsseldorf, Germany"
+      }
+    ],
+    "count": 3
+  }
+}

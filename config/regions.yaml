@@ -1,0 +1,107 @@
+# German federal states and cities used to normalise location strings.
+# Keys of `cities` are canonical city names; `aliases` are alternative spellings (matched
+# case-insensitively). Add cities here when `radar fetch` logs unknown German locations.
+
+states:
+  BW: Baden-Württemberg
+  BY: Bayern
+  BE: Berlin
+  BB: Brandenburg
+  HB: Bremen
+  HH: Hamburg
+  HE: Hessen
+  MV: Mecklenburg-Vorpommern
+  NI: Niedersachsen
+  NW: Nordrhein-Westfalen
+  RP: Rheinland-Pfalz
+  SL: Saarland
+  SN: Sachsen
+  ST: Sachsen-Anhalt
+  SH: Schleswig-Holstein
+  TH: Thüringen
+
+# Extra spellings of states that sources use (besides the code and the German name).
+state_aliases:
+  NW: [NRW, North Rhine-Westphalia, Nordrhein Westfalen]
+  BY: [Bavaria]
+  BW: [Baden-Wurttemberg, Baden-Wuerttemberg]
+  HE: [Hesse]
+  NI: [Lower Saxony]
+  SN: [Saxony]
+  ST: [Saxony-Anhalt]
+  TH: [Thuringia, Thueringen]
+  RP: [Rhineland-Palatinate]
+  MV: [Mecklenburg-Western Pomerania]
+
+country_aliases:
+  DE: [Germany, Deutschland, DE, DEU, GER]
+
+# Country names that mean "not Germany"; a segment containing one is never matched to a
+# German city (e.g. "Berlin, New Hampshire, United States").
+foreign_countries:
+  [United States, USA, US, United States of America, Ireland, France, United Kingdom, UK,
+   Austria, Switzerland, Netherlands, Spain, Italy, Poland, India, Canada, Denmark, Sweden,
+   Belgium, Czech Republic, Portugal, Romania, Hungary, Israel, Singapore, Japan, China,
+   Australia, Brazil, Mexico, Colombia, United Arab Emirates]
+
+cities:
+  Aachen: {state: NW}
+  Augsburg: {state: BY}
+  Berlin: {state: BE}
+  Bielefeld: {state: NW}
+  Bochum: {state: NW}
+  Bonn: {state: NW}
+  Böblingen: {state: BW, aliases: [Boeblingen, Boblingen]}
+  Braunschweig: {state: NI}
+  Bremen: {state: HB}
+  Darmstadt: {state: HE}
+  Dortmund: {state: NW}
+  Dresden: {state: SN}
+  Duisburg: {state: NW}
+  Düsseldorf: {state: NW, aliases: [Duesseldorf, Dusseldorf]}
+  Erfurt: {state: TH}
+  Erlangen: {state: BY}
+  Eschborn: {state: HE}
+  Essen: {state: NW}
+  Frankfurt am Main: {state: HE, aliases: [Frankfurt, Frankfurt a.M., Frankfurt/Main]}
+  Freiburg im Breisgau: {state: BW, aliases: [Freiburg]}
+  Garching bei München: {state: BY, aliases: [Garching]}
+  Göttingen: {state: NI, aliases: [Goettingen]}
+  Hamburg: {state: HH}
+  Hannover: {state: NI, aliases: [Hanover]}
+  Heidelberg: {state: BW}
+  Heilbronn: {state: BW}
+  Ingolstadt: {state: BY}
+  Ismaning: {state: BY}
+  Jena: {state: TH}
+  Karlsruhe: {state: BW}
+  Kassel: {state: HE}
+  Kiel: {state: SH}
+  Köln: {state: NW, aliases: [Cologne, Koeln, Koln]}
+  Krefeld: {state: NW}
+  Leipzig: {state: SN}
+  Leverkusen: {state: NW}
+  Magdeburg: {state: ST}
+  Mainz: {state: RP}
+  Mannheim: {state: BW}
+  München: {state: BY, aliases: [Munich, Muenchen, Munchen]}
+  Münster: {state: NW, aliases: [Muenster, Munster]}
+  Neubiberg: {state: BY}
+  Neuss: {state: NW}
+  Nürnberg: {state: BY, aliases: [Nuremberg, Nuernberg, Nurnberg]}
+  Paderborn: {state: NW}
+  Potsdam: {state: BB}
+  Ratingen: {state: NW}
+  Regensburg: {state: BY}
+  Rostock: {state: MV}
+  Saarbrücken: {state: SL, aliases: [Saarbruecken, Saarbrucken]}
+  Siegen: {state: NW}
+  Sindelfingen: {state: BW}
+  Stuttgart: {state: BW}
+  Ulm: {state: BW}
+  Unterföhring: {state: BY, aliases: [Unterfoehring, Unterfohring]}
+  Unterschleißheim: {state: BY, aliases: [Unterschleissheim]}
+  Walldorf: {state: BW}
+  Warstein: {state: NW}
+  Wiesbaden: {state: HE}
+  Wuppertal: {state: NW}

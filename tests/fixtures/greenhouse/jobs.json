@@ -1,0 +1,215 @@
+{
+  "jobs": [
+    {
+      "id": 4613422101,
+      "internal_job_id": 4348294101,
+      "title": "Praktikant*in - Data Science / Analytics / GenAI (w/m/d)",
+      "updated_at": "2026-10-19T07:58:24-04:00",
+      "first_published": "2025-07-02T03:53:32-04:00",
+      "requisition_id": "462",
+      "location": {
+        "name": "Berlin, Frankfurt am Main, Hamburg, Köln, München, Stuttgart"
+      },
+      "absolute_url": "https://job-boards.eu.greenhouse.io/capgeminideutschlandgmbh/jobs/4613422101",
+      "language": "de",
+      "application_deadline": "2027-01-31",
+      "company_name": "Capgemini Invent",
+      "content": "&lt;p&gt;Shortened for tests. Original text omitted.&lt;/p&gt;&lt;ul&gt;&lt;li&gt;Python&lt;/li&gt;&lt;li&gt;SQL&lt;/li&gt;&lt;/ul&gt;",
+      "departments": [
+        {
+          "id": 4012361101,
+          "name": "Studierenden",
+          "parent_id": null,
+          "child_ids": []
+        }
+      ],
+      "offices": [
+        {
+          "id": 4004399101,
+          "name": "Germany",
+          "location": null,
+          "parent_id": null,
+          "child_ids": []
+        }
+      ],
+      "metadata": [
+        {
+          "id": 4578744101,
+          "name": "Einstiegslevel",
+          "value": "Student*innen",
+          "value_type": "single_select"
+        },
+        {
+          "id": 4583233101,
+          "name": "Vertragsart",
+          "value": "Studentische Tätigkeiten/Praktikum",
+          "value_type": "single_select"
+        },
+        {
+          "id": 4622232101,
+          "name": "Professional Communities",
+          "value": [
+            "Creative & Design"
+          ],
+          "value_type": "multi_select"
+        },
+        {
+          "id": 4665301101,
+          "name": "Country code",
+          "value": "DE",
+          "value_type": "single_select"
+        },
+        {
+          "id": 4732038101,
+          "name": "Brand",
+          "value": "Capgemini Invent",
+          "value_type": "single_select"
+        },
+        {
+          "id": 5174606101,
+          "name": "Post to StSt",
+          "value": false,
+          "value_type": "yes_no"
+        },
+        {
+          "id": 5173827101,
+          "name": "Product",
+          "value": "Pro Campus",
+          "value_type": "single_select"
+        }
+      ]
+    },
+    {
+      "id": 4776594101,
+      "internal_job_id": 4427166101,
+      "title": "Manager Data Driven Insurance (m/w/d)",
+      "updated_at": "2026-12-10T09:11:51-05:00",
+      "first_published": "2026-02-23T09:27:26-05:00",
+      "requisition_id": "493",
+      "location": {
+        "name": "Berlin, Frankfurt, Hamburg, Köln, München, Stuttgart"
+      },
+      "absolute_url": "https://job-boards.eu.greenhouse.io/capgeminideutschlandgmbh/jobs/4776594101",
+      "language": "de",
+      "application_deadline": null,
+      "company_name": "Capgemini Invent",
+      "content": "&lt;p&gt;Shortened for tests. Original text omitted.&lt;/p&gt;&lt;ul&gt;&lt;li&gt;Python&lt;/li&gt;&lt;li&gt;SQL&lt;/li&gt;&lt;/ul&gt;",
+      "departments": [
+        {
+          "id": 4012162101,
+          "name": "Data Strategy & Factory",
+          "parent_id": null,
+          "child_ids": []
+        }
+      ],
+      "offices": [
+        {
+          "id": 4004399101,
+          "name": "Germany",
+          "location": null,
+          "parent_id": null,
+          "child_ids": []
+        }
+      ],
+      "metadata": [
+        {
+          "id": 4578744101,
+          "name": "Einstiegslevel",
+          "value": "Professionals",
+          "value_type": "single_select"
+        },
+        {
+          "id": 4583233101,
+          "name": "Vertragsart",
+          "value": "Vollzeit",
+          "value_type": "single_select"
+        },
+        {
+          "id": 4622232101,
+          "name": "Professional Communities",
+          "value": [
+            "Strategy & Transformation"
+          ],
+          "value_type": "multi_select"
+        },
+        {
+          "id": 4665301101,
+          "name": "Country code",
+          "value": "DE",
+          "value_type": "single_select"
+        },
+        {
+          "id": 4732038101,
+          "name": "Brand",
+          "value": "Capgemini Invent",
+          "value_type": "single_select"
+        },
+        {
+          "id": 5174606101,
+          "name": "Post to StSt",
+          "value": false,
+          "value_type": "yes_no"
+        },
+        {
+          "id": 5173827101,
+          "name": "Product",
+          "value": "Pro",
+          "value_type": "single_select"
+        }
+      ]
+    },
+    {
+      "id": 6866538002,
+      "internal_job_id": 5608385002,
+      "title": "Data Science Intern (2027 Start)",
+      "updated_at": "2026-12-04T04:21:30-05:00",
+      "first_published": "2023-08-17T17:41:34-04:00",
+      "requisition_id": "P-972",
+      "location": {
+        "name": "Mountain View, California; San Francisco, California"
+      },
+      "absolute_url": "https://databricks.com/company/careers/open-positions/job?gh_jid=6866538002",
+      "language": "en",
+      "application_deadline": null,
+      "company_name": "Databricks",
+      "content": "&lt;p&gt;Shortened for tests. Original text omitted.&lt;/p&gt;&lt;ul&gt;&lt;li&gt;Python&lt;/li&gt;&lt;li&gt;SQL&lt;/li&gt;&lt;/ul&gt;",
+      "departments": [
+        {
+          "id": 4143128002,
+          "name": "University Recruiting - Engineering",
+          "parent_id": null,
+          "child_ids": []
+        }
+      ],
+      "offices": [
+        {
+          "id": 4056362002,
+          "name": "Mountain View, California",
+          "location": "Mountain View, California",
+          "parent_id": null,
+          "child_ids": []
+        }
+      ],
+      "metadata": [
+        {
+          "id": 9740521002,
+          "name": "Company Assignment",
+          "value": "Databricks, Inc.",
+          "value_type": "single_select"
+        },
+        {
+          "id": 24059030002,
+          "name": "Career Page Posting Category",
+          "value": [
+            "Engineering",
+            "University Recruiting"
+          ],
+          "value_type": "multi_select"
+        }
+      ]
+    }
+  ],
+  "meta": {
+    "total": 3
+  }
+}

@@ -1,0 +1,60 @@
+# Companies watched by Praktikums-Radar.
+#
+# Add a company without code changes: pick its source type, fill in `source`, run
+# `python -m radar sources check` and document the robots.txt / terms check in docs/sources.md.
+# Companies whose terms forbid automated access stay in this file with `active: false` and the
+# reason, so the decision is visible and is not repeated later.
+
+companies:
+  # --- Greenhouse (public Job Board API) ------------------------------------------------------
+  - slug: databricks
+    name: Databricks
+    source: {source_type: greenhouse, board_token: databricks}
+
+  - slug: celonis
+    name: Celonis
+    source: {source_type: greenhouse, board_token: celonis}
+
+  - slug: capgemini
+    name: Capgemini Deutschland
+    source: {source_type: greenhouse, board_token: capgeminideutschlandgmbh}
+
+  # --- Eightfold ------------------------------------------------------------------------------
+  - slug: vodafone
+    name: Vodafone
+    source: {source_type: eightfold, host: jobs.vodafone.com, domain: vodafone.com}
+
+  - slug: telekom
+    name: Deutsche Telekom
+    source: {source_type: eightfold, host: growthhub.telekom.com, domain: telekom-growthhub.com}
+
+  - slug: microsoft
+    name: Microsoft
+    source: {source_type: eightfold, host: apply.careers.microsoft.com, domain: microsoft.com}
+
+  - slug: infineon
+    name: Infineon
+    source: {source_type: eightfold, host: jobs.infineon.com, domain: infineon.com}
+
+  # --- Workday --------------------------------------------------------------------------------
+  - slug: salesforce
+    name: Salesforce
+    source:
+      source_type: workday
+      tenant: salesforce
+      instance: wd12
+      site: Futureforce_Internships
+
+  - slug: nvidia
+    name: NVIDIA
+    active: false
+    excluded_reason: >-
+      NVIDIA terms of service (section 3.2 f) prohibit robots, scrapers and crawlers.
+    source: {source_type: workday, tenant: nvidia, instance: wd5, site: NVIDIAExternalCareerSite}
+
+  - slug: adobe
+    name: Adobe
+    active: false
+    excluded_reason: >-
+      Adobe General Terms of Use prohibit data mining and similar data extraction methods.
+    source: {source_type: workday, tenant: adobe, instance: wd5, site: external_experienced}

@@ -1,0 +1,24 @@
+{
+  "status": 200,
+  "error": null,
+  "data": {
+    "id": 563018698214930,
+    "displayJobId": "291516",
+    "name": "Praktikant B2B Distribution & Business Partner (m/w/d) in Dresden/Leipzig/Nürnberg",
+    "locations": [
+      "Dresden, Germany"
+    ],
+    "standardizedLocations": [
+      "Dresden, SN, DE"
+    ],
+    "postedTs": 1791882202,
+    "department": "Business Sales Indirect Nord",
+    "creationTs": 1791880588,
+    "workLocationOption": "onsite",
+    "atsJobId": "291516",
+    "positionUrl": "/careers/job/563018698214930",
+    "location": "Dresden, Germany",
+    "publicUrl": "https://jobs.vodafone.com/careers/job/563018698214930",
+    "jobDescription": "<p>Shortened for tests. Original text omitted.</p><ul><li>Python</li><li>SQL</li></ul>"
+  }
+}

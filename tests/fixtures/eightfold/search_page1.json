@@ -1,0 +1,45 @@
+{
+  "status": 200,
+  "error": null,
+  "data": {
+    "positions": [
+      {
+        "id": 563018698088477,
+        "displayJobId": "290642",
+        "name": "Manager HR IT Systems",
+        "locations": [
+          "Düsseldorf, Germany"
+        ],
+        "standardizedLocations": [
+          "Düsseldorf, NRW, DE"
+        ],
+        "postedTs": 1794301969,
+        "department": "HR Automation & Digitalisation",
+        "creationTs": 1790232599,
+        "workLocationOption": "onsite",
+        "atsJobId": "290642",
+        "positionUrl": "/careers/job/563018698088477",
+        "location": "Düsseldorf, Germany"
+      },
+      {
+        "id": 563018698214930,
+        "displayJobId": "291516",
+        "name": "Praktikant B2B Distribution & Business Partner (m/w/d) in Dresden/Leipzig/Nürnberg",
+        "locations": [
+          "Dresden, Germany"
+        ],
+        "standardizedLocations": [
+          "Dresden, SN, DE"
+        ],
+        "postedTs": 1791882202,
+        "department": "Business Sales Indirect Nord",
+        "creationTs": 1791880588,
+        "workLocationOption": "onsite",
+        "atsJobId": "291516",
+        "positionUrl": "/careers/job/563018698214930",
+        "location": "Dresden, Germany"
+      }
+    ],
+    "count": 3
+  }
+}

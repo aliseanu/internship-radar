@@ -1,0 +1,23 @@
+{
+  "jobPostingInfo": {
+    "id": "synthetic0002",
+    "title": "Working Student - Data Engineering (synthetic test posting)",
+    "location": "Germany - Munich",
+    "additionalLocations": [
+      "Germany - Berlin"
+    ],
+    "postedOn": "Posted 30+ Days Ago",
+    "startDate": "2026-12-10",
+    "timeType": "Part time",
+    "jobReqId": "JR999002",
+    "jobPostingId": "Working-Student-Data-Engineering_JR999002",
+    "jobPostingSiteId": "Futureforce_Internships",
+    "country": {
+      "descriptor": "Germany",
+      "id": "x"
+    },
+    "remoteType": "Office - Flexible",
+    "externalUrl": "https://salesforce.wd12.myworkdayjobs.com/Futureforce_Internships/job/Germany---Munich/Working-Student-Data-Engineering_JR999002",
+    "jobDescription": "<p>Shortened for tests. Original text omitted.</p><ul><li>Python</li><li>SQL</li></ul>"
+  }
+}

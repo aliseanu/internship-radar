@@ -1,0 +1,29 @@
+{
+  "jobPostingInfo": {
+    "id": "3b4d8b7c58bb1001c0ddf49066d40000",
+    "title": "Summer 2027 Intern - Software Engineer",
+    "location": "California - San Francisco",
+    "additionalLocations": [
+      "California - Palo Alto",
+      "New York - New York",
+      "Washington - Seattle",
+      "Massachusetts - Burlington",
+      "Washington - Bellevue",
+      "Georgia - Atlanta",
+      "Indiana - Indianapolis"
+    ],
+    "postedOn": "Posted 30+ Days Ago",
+    "startDate": "2026-08-31",
+    "timeType": "Full time",
+    "jobReqId": "JR340771",
+    "jobPostingId": "Summer-2027-Intern---Software-Engineer_JR340771",
+    "jobPostingSiteId": "Futureforce_Internships",
+    "country": {
+      "descriptor": "United States of America",
+      "id": "bc33aa3152ec42d4995f4791a106ed09"
+    },
+    "remoteType": "Office - Flexible",
+    "externalUrl": "https://salesforce.wd12.myworkdayjobs.com/Futureforce_Internships/job/California---San-Francisco/Summer-2027-Intern---Software-Engineer_JR340771",
+    "jobDescription": "<p>Shortened for tests. Original text omitted.</p><ul><li>Python</li><li>SQL</li></ul>"
+  }
+}
