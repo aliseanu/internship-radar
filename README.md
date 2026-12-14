@@ -224,8 +224,9 @@ Or simply run `.\scripts\register-mail-task.ps1 -At 07:30`, which does the same.
 
 `-StartWhenAvailable` catches up a run that was missed because the PC was off. Start it by hand
 with `Start-ScheduledTask "Praktikums-Radar Mail-Check"`. While the Google OAuth app is in
-"Testing" status, the Gmail login expires after 7 days; switch it to "In production" (no review
-needed for your own account) so the daily run keeps working.
+"Testing" status, the Gmail login expires after 7 days: run `radar mail login` once a week (the
+run stops with that hint when the login has expired). Publishing the app ("In production")
+removes the limit, but Google then asks for a public home page and privacy policy.
 
 ## Sources
 
