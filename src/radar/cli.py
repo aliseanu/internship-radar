@@ -7,12 +7,23 @@ import typer
 
 from radar.config import EightfoldConfig, GreenhouseConfig, WorkdayConfig, load_companies
 from radar.db.migrate import MigrationError, migrate, migration_status
+from radar.evaluation import (
+    evaluate,
+    format_report,
+    load_cases,
+    load_responses,
+    responses_path,
+    save_responses,
+)
 from radar.http import PoliteClient, SourceError
-from radar.llm import MissingApiKeyError, create_provider
+from radar.llm import LLMError, LLMStopError, MissingApiKeyError, create_provider
+from radar.llm.prompts import PROMPT_VERSION, SYSTEM_PROMPT, PostingInput, build_user_prompt
+from radar.llm.schema import EXTRACTION_JSON_SCHEMA
 from radar.pipeline.enrich import run_enrich
 from radar.pipeline.fetch import TooSoonError, run_fetch
-from radar.settings import Settings, get_settings
+from radar.settings import PROJECT_ROOT, Settings, get_settings
 from radar.skills import load_taxonomy
+from radar.text import html_to_text
 
 app = typer.Typer(
     help="Praktikums-Radar: collect, enrich and match tech internship postings.",
@@ -146,6 +157,117 @@ def enrich_cmd(
         typer.secho(f"Stopped early: {summary.stopped_reason}", fg=typer.colors.YELLOW, err=True)
     if summary.status == "failed":
         raise typer.Exit(code=1)
+
+
+EVAL_DIR = PROJECT_ROOT / "eval"
+
+STORED_ANSWERS_SQL = """
+SELECT e.raw_json
+FROM job_enrichment e
+JOIN jobs j ON j.id = e.job_id AND e.description_hash = j.current_hash
+JOIN companies c ON c.id = j.company_id
+WHERE c.slug = %s AND j.external_id = %s AND e.model = %s AND e.prompt_version = %s
+ORDER BY e.extracted_at DESC
+LIMIT 1
+"""
+
+CURRENT_TEXT_SQL = """
+SELECT c.name, j.title, coalesce(j.posted_at, v.fetched_at::date), v.description_raw,
+       coalesce((SELECT array_agg(l.raw ORDER BY l.id) FROM job_locations l WHERE l.job_id = j.id),
+                '{}')
+FROM jobs j
+JOIN companies c ON c.id = j.company_id
+JOIN job_versions v ON v.job_id = j.id AND v.description_hash = j.current_hash
+WHERE c.slug = %s AND j.external_id = %s
+ORDER BY v.fetched_at DESC
+LIMIT 1
+"""
+
+
+def _configured_model_id(settings: Settings) -> str | None:
+    if settings.llm_provider == "gemini":
+        return f"gemini:{settings.gemini_model}"
+    if settings.llm_provider == "ollama":
+        return f"ollama:{settings.ollama_model}"
+    return None
+
+
+@app.command("eval")
+def eval_cmd(
+    model: str | None = typer.Option(
+        None, "--model", "-m", help="Model id, e.g. gemini:gemini-3.5-flash-lite (default: .env)."
+    ),
+    from_db: bool = typer.Option(
+        False, "--from-db", help="Record the answers `radar enrich` stored, then score them."
+    ),
+    live: bool = typer.Option(False, "--live", help="Ask the configured LLM again (16 calls)."),
+    show_mistakes: bool = typer.Option(False, "--mistakes", help="List every wrong field."),
+) -> None:
+    """Score the enrichment against the hand-labelled cases in eval/cases.yaml."""
+    settings = get_settings()
+    taxonomy = load_taxonomy(settings.config_dir / "skills.yaml")
+    cases = load_cases(EVAL_DIR / "cases.yaml")
+    model_id = model or _configured_model_id(settings)
+    if model_id is None:
+        typer.secho("No model given and LLM_PROVIDER=none; use --model.", fg=typer.colors.RED)
+        raise typer.Exit(code=2)
+    path = responses_path(EVAL_DIR / "responses", model_id)
+
+    if from_db or live:
+        provider = create_provider(settings) if live else None
+        if live and (provider is None or provider.model_id != model_id):
+            typer.secho("--live needs LLM_PROVIDER/model in .env matching --model.", err=True)
+            raise typer.Exit(code=2)
+        responses: dict[str, dict[str, object]] = {}
+        try:
+            with psycopg.connect(settings.database_url) as conn:
+                for case in cases:
+                    if provider is None:
+                        row = conn.execute(
+                            STORED_ANSWERS_SQL,
+                            (case.company, case.external_id, model_id, PROMPT_VERSION),
+                        ).fetchone()
+                        if row:
+                            responses[case.key] = row[0]
+                        continue
+                    text_row = conn.execute(
+                        CURRENT_TEXT_SQL, (case.company, case.external_id)
+                    ).fetchone()
+                    if text_row is None:
+                        continue
+                    company, title, ref, raw_html, locations = text_row
+                    prompt = build_user_prompt(
+                        PostingInput(title, company, list(locations), ref, html_to_text(raw_html)),
+                        settings.enrich_max_chars,
+                    )
+                    try:
+                        responses[case.key] = provider.extract_json(
+                            SYSTEM_PROMPT, prompt, EXTRACTION_JSON_SCHEMA
+                        )
+                    except LLMStopError as exc:
+                        typer.secho(f"Stopped: {exc}", fg=typer.colors.YELLOW, err=True)
+                        break
+                    except LLMError as exc:
+                        typer.echo(f"{case.key}: invalid answer ({exc})")
+        except psycopg.OperationalError as exc:
+            raise _db_unreachable(exc) from exc
+        finally:
+            if provider is not None:
+                provider.close()
+        save_responses(path, model_id, PROMPT_VERSION, responses)
+        typer.echo(
+            f"Recorded {len(responses)}/{len(cases)} answers in {path.relative_to(PROJECT_ROOT)}"
+        )
+    elif not path.exists():
+        typer.secho(f"No recorded answers for {model_id}; run with --from-db or --live.", err=True)
+        raise typer.Exit(code=2)
+
+    recorded_model, recorded = load_responses(path)
+    report = evaluate(cases, recorded, taxonomy, recorded_model)
+    typer.echo(format_report(report))
+    if show_mistakes:
+        for line in report.mistakes:
+            typer.echo(f"  - {line}")
 
 
 @sources_app.command("check")

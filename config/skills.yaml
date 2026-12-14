@@ -32,6 +32,7 @@ skills:
   ETL: {category: data, aliases: [etl processes, data pipelines, data pipeline, elt]}
   Data Modeling: {category: data, aliases: [data modelling, datenmodellierung]}
   Data Engineering: {category: data}
+  Data Science: {category: data, aliases: [data scientist]}
   PostgreSQL: {category: data, aliases: [postgres, psql]}
   MySQL: {category: data}
   MongoDB: {category: data, aliases: [mongo]}

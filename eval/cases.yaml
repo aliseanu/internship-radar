@@ -1,0 +1,250 @@
+# Evaluation set for the enrichment step (prompt version 1).
+#
+# 16 real postings from the first fetch (2026-12-14), chosen to cover all companies, job kinds and
+# both languages. Expected values were written from the posting text BEFORE looking at any model
+# answer. The posting texts themselves are not stored in the repository (copyright); a case is
+# identified by company slug and the source system's external id.
+#
+# Rules used for labelling:
+# * A list of values means "each of these is acceptable" (genuinely ambiguous postings).
+# * Dates: null = not stated. Durations: null = not stated or shorter than one month.
+# * Skills use the canonical names from config/skills.yaml. Fields of study and spoken languages
+#   count as skills; tasks ("you will work with Azure") do not, only stated requirements.
+#   "must" = required, "nice" = "ideally", "a plus", "wünschenswert".
+# * Skill labels are the most subjective part; they are scored with precision/recall, not as an
+#   exact match.
+
+cases:
+  - key: capgemini/4613422101
+    title: Praktikant*in - Data Science / Analytics / GenAI
+    job_kind: internship
+    topic: [data, ai]
+    start_date: null
+    start_asap: false
+    duration_months_min: 3
+    duration_months_max: null
+    deadline: null
+    language: de
+    remote: hybrid
+    skills_must: [Computer Science, Business Informatics, Data Science, Mathematics, Statistics,
+                  Data Analysis, Data Engineering, Data Visualization, Machine Learning,
+                  Generative AI, Python, SQL, Cloud Computing, German, English]
+    skills_nice: []
+
+  - key: capgemini/4103833101
+    title: Werkstudent*in Sales Strategy & Management
+    job_kind: working_student
+    topic: business
+    start_date: null
+    start_asap: true
+    duration_months_min: 6
+    duration_months_max: null
+    deadline: null
+    language: de
+    remote: hybrid
+    skills_must: [Business Administration, Industrial Engineering, Microsoft Office, PowerPoint,
+                  Excel, German, English]
+    skills_nice: [Artificial Intelligence, Power BI]
+
+  - key: celonis/8046316003
+    title: Strategy & Operations Working Student
+    job_kind: working_student
+    topic: business
+    start_date: null
+    start_asap: false
+    duration_months_min: null
+    duration_months_max: null
+    deadline: null
+    language: en
+    remote: [onsite, hybrid]
+    skills_must: [Business Administration, Excel, PowerPoint, English]
+    skills_nice: [Salesforce]
+
+  - key: celonis/8068519003
+    title: Working Student - Master's Thesis in Process Intelligence
+    job_kind: [thesis, working_student]
+    topic: data
+    start_date: null
+    start_asap: false
+    duration_months_min: 6
+    duration_months_max: 6
+    deadline: null
+    language: en
+    remote: [unknown, hybrid]
+    skills_must: [Computer Science, Data Science, Mathematics, Business Informatics, Celonis,
+                  Data Analysis, Power BI, Tableau, Qlik, Python, Java, C++, Databases, ETL,
+                  English]
+    skills_nice: [SAP, German]
+
+  - key: databricks/8145776002
+    title: Product Management Intern (2027) - Berlin
+    job_kind: internship
+    topic: product
+    start_date: null
+    start_asap: false
+    duration_months_min: 3
+    duration_months_max: 3
+    deadline: null
+    language: en
+    remote: [unknown, onsite]
+    skills_must: [Computer Science, SQL, Python, Data Analysis]
+    skills_nice: []
+
+  - key: infineon/563808972372623
+    title: Gruppenpraktikum BWL - Februar 2027 (one-week school internship)
+    job_kind: internship
+    topic: business
+    start_date: "2027-02-15"
+    start_asap: false
+    duration_months_min: null
+    duration_months_max: null
+    deadline: "2027-01-17"
+    language: de
+    remote: [onsite, unknown]
+    skills_must: []
+    skills_nice: []
+
+  - key: infineon/563808972397594
+    title: Masterarbeit - Entwicklung im Innovation Prototyping Center
+    job_kind: thesis
+    topic: hardware
+    start_date: null
+    start_asap: false
+    duration_months_min: null
+    duration_months_max: null
+    deadline: null
+    language: de
+    remote: [hybrid, onsite]
+    skills_must: [Materials Science, Mechanical Engineering, Chemical Engineering, Physics,
+                  Microsoft Office, German, English]
+    skills_nice: [Statistics]
+
+  - key: infineon/563808972492158
+    title: Working Student - Project Management and Content Strategy
+    job_kind: working_student
+    topic: business
+    start_date: null
+    start_asap: false
+    duration_months_min: null
+    duration_months_max: null
+    deadline: null
+    language: en
+    remote: unknown
+    skills_must: [Business Administration, Marketing, Project Management, Microsoft Office, Excel,
+                  PowerPoint, English]
+    skills_nice: [Confluence]
+
+  - key: telekom/563465374973914
+    title: Praktikum / Flexikum Strategisches Controlling & Performance Management
+    job_kind: internship
+    topic: business
+    start_date: null
+    start_asap: true
+    duration_months_min: 6
+    duration_months_max: 6
+    deadline: null
+    language: de
+    remote: unknown
+    skills_must: [Business Administration, Business Informatics, Microsoft Office, Excel,
+                  PowerPoint, German, English]
+    skills_nice: [Consulting, Finance]
+
+  - key: telekom/563465375017141
+    title: Werkstudent Softwareentwicklung
+    job_kind: working_student
+    topic: software
+    start_date: null
+    start_asap: true
+    duration_months_min: null
+    duration_months_max: null
+    deadline: null
+    language: de
+    remote: [hybrid, unknown]
+    skills_must: [Computer Science, Business Informatics, Physics, Mathematics, Software Development,
+                  Java, Object-Oriented Programming, German, English]
+    skills_nice: [Testing, Git, Web Development]
+
+  - key: vodafone/563018675606547
+    title: Praktikant Arbeitssicherheit in Düsseldorf
+    job_kind: internship
+    topic: [other, business]
+    start_date: null
+    start_asap: true
+    duration_months_min: 3
+    duration_months_max: 6
+    deadline: null
+    language: de
+    remote: unknown
+    skills_must: [German, English]
+    skills_nice: []
+
+  - key: vodafone/563018695260195
+    title: "Praktikant Consumer Sales: Content & Medien in Düsseldorf"
+    job_kind: internship
+    topic: [business, other]
+    start_date: null
+    start_asap: true
+    duration_months_min: 5
+    duration_months_max: 6
+    deadline: null
+    language: de
+    remote: hybrid
+    skills_must: [German, English]
+    skills_nice: []
+
+  - key: vodafone/563018687652949
+    title: Praktikant Innovation Garage - IoT Backend Development & Design in Düsseldorf
+    job_kind: internship
+    topic: [software, cloud]
+    start_date: null
+    start_asap: true
+    duration_months_min: 5
+    duration_months_max: 6
+    deadline: null
+    language: de
+    remote: [hybrid, remote]
+    skills_must: [Computer Science, Cloud Computing, Networking, Databases, REST APIs, German,
+                  English]
+    skills_nice: [Linux, Python, Git]
+
+  - key: vodafone/563018675577161
+    title: Werkstudent Data Science mit Schwerpunkt Network Analytics in Unterföhring
+    job_kind: working_student
+    topic: [data, ai]
+    start_date: null
+    start_asap: true
+    duration_months_min: null
+    duration_months_max: null
+    deadline: null
+    language: de
+    remote: [hybrid, remote]
+    skills_must: [Computer Science, Physics, Mathematics, Statistics, Python, German, English]
+    skills_nice: [Data Science, Machine Learning]
+
+  - key: vodafone/563018687569411
+    title: Werkstudent Glasfaser-Vermarktung (Marketing und Projektmanagement) in Düsseldorf
+    job_kind: working_student
+    topic: business
+    start_date: ["2025-09-15", "2025-09-01"]
+    start_asap: false
+    duration_months_min: null
+    duration_months_max: null
+    deadline: null
+    language: de
+    remote: hybrid
+    skills_must: [Business Administration, Microsoft Office, German, English]
+    skills_nice: [Marketing]
+
+  - key: vodafone/563018697436096
+    title: Werkstudent:in Strategisches Produktmarketing & eCommerce - Düsseldorf
+    job_kind: working_student
+    topic: business
+    start_date: null
+    start_asap: false
+    duration_months_min: null
+    duration_months_max: null
+    deadline: null
+    language: de
+    remote: unknown
+    skills_must: [Business Administration, Marketing, PowerPoint, Excel, German, English]
+    skills_nice: []
