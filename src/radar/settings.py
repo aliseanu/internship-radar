@@ -33,17 +33,33 @@ class Settings(BaseSettings):
     request_delay_seconds: float = Field(default=2.0, ge=0.5)
     request_timeout_seconds: float = Field(default=20.0, gt=0)
 
-    # LLM
+    # LLM: one provider per task. LLM_PROVIDER is the enrichment of public postings (kept under
+    # its old name so existing .env files keep working); LLM_PROVIDER_MAIL classifies private mails.
     llm_provider: Literal["none", "gemini", "ollama"] = "none"
+    llm_provider_mail: Literal["none", "gemini", "ollama"] = "ollama"
+    # Private mails may only go to a cloud model if this is switched on explicitly.
+    allow_mail_to_cloud: bool = False
     gemini_api_key: str | None = None
     gemini_model: str = "gemini-3.5-flash-lite"
     ollama_base_url: str = "http://127.0.0.1:11434"
     ollama_model: str = "qwen2.5:7b"
+    # Small CPU-only models are slow (about 5-30 s per mail) and must not "think" first.
+    ollama_timeout_seconds: float = Field(default=300.0, gt=0)
+    ollama_num_ctx: int = Field(default=8192, ge=1024)
+    ollama_think: bool | None = Field(
+        default=False, description="Sent as `think`; None leaves it out for models without it."
+    )
     # Free tiers limit requests per minute; one call every 6 s stays below 10 per minute.
     llm_min_interval_seconds: float = Field(default=6.0, ge=0)
     llm_timeout_seconds: float = Field(default=60.0, gt=0)
     # Longer postings are cut; requirements are almost always within the first 15,000 characters.
     enrich_max_chars: int = Field(default=15_000, ge=1_000)
+
+    # Application tracker (Gmail, read-only)
+    mail_max_chars: int = Field(default=12_000, ge=1_000)
+    mail_first_run_days: int = Field(default=90, ge=1)
+    gmail_credentials_file: Path = PROJECT_ROOT / "secrets" / "credentials.json"
+    gmail_token_file: Path = PROJECT_ROOT / "secrets" / "token.json"
 
     log_level: str = "INFO"
 

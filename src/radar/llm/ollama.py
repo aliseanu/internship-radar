@@ -8,14 +8,27 @@ from radar.llm.base import LLMError, LLMProvider, LLMStopError
 
 
 class OllamaProvider(LLMProvider):
-    def __init__(self, base_url: str, model: str, **kwargs: Any) -> None:
+    def __init__(
+        self,
+        base_url: str,
+        model: str,
+        *,
+        num_ctx: int | None = None,
+        think: bool | None = None,
+        **kwargs: Any,
+    ) -> None:
         super().__init__(**kwargs)
+        self._num_ctx = num_ctx
+        self._think = think
         self._url = base_url.rstrip("/") + "/api/chat"
         self.model_id = f"ollama:{model}"
         self._model = model
 
     def _complete(self, system: str, user: str, schema: dict[str, Any]) -> str:
-        body = {
+        options: dict[str, Any] = {"temperature": 0}
+        if self._num_ctx is not None:
+            options["num_ctx"] = self._num_ctx
+        body: dict[str, Any] = {
             "model": self._model,
             "messages": [
                 {"role": "system", "content": system},
@@ -23,8 +36,10 @@ class OllamaProvider(LLMProvider):
             ],
             "format": schema,
             "stream": False,
-            "options": {"temperature": 0},
+            "options": options,
         }
+        if self._think is not None:
+            body["think"] = self._think
         try:
             response = self._http.post(self._url, json=body)
         except httpx.ConnectError as exc:

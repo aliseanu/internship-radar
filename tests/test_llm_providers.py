@@ -8,6 +8,7 @@ import pytest
 import respx
 
 from radar.llm import (
+    CloudNotAllowedError,
     GeminiProvider,
     LLMError,
     LLMRateLimitError,
@@ -141,3 +142,39 @@ def test_factory() -> None:
         create_provider(Settings(llm_provider="gemini", gemini_api_key=None))
     provider = create_provider(Settings(llm_provider="gemini", gemini_api_key="k"))
     assert provider is not None and provider.model_id.startswith("gemini:")
+
+
+def test_ollama_sends_think_and_context_options(respx_mock: respx.MockRouter) -> None:
+    route = respx_mock.post(OLLAMA).respond(200, json={"message": {"content": "{}"}})
+    provider = OllamaProvider(
+        "http://ollama.test", "m", num_ctx=8192, think=False, timeout_seconds=5,
+        min_interval_seconds=0,
+    )  # fmt: skip
+    provider.extract_json("s", "u", SCHEMA)
+    body = json.loads(route.calls.last.request.content)
+    assert body["think"] is False and body["stream"] is False
+    assert body["options"] == {"temperature": 0, "num_ctx": 8192}
+
+
+def test_think_can_be_left_out(respx_mock: respx.MockRouter) -> None:
+    route = respx_mock.post(OLLAMA).respond(200, json={"message": {"content": "{}"}})
+    OllamaProvider(
+        "http://ollama.test", "m", timeout_seconds=5, min_interval_seconds=0
+    ).extract_json("s", "u", SCHEMA)
+    assert "think" not in json.loads(route.calls.last.request.content)
+
+
+def test_provider_per_task() -> None:
+    settings = Settings(llm_provider="gemini", gemini_api_key="k", llm_provider_mail="ollama")
+    enrich = create_provider(settings, "enrich")
+    mail = create_provider(settings, "mail")
+    assert enrich is not None and enrich.model_id.startswith("gemini:")
+    assert mail is not None and mail.model_id.startswith("ollama:")
+
+
+def test_mails_never_go_to_the_cloud_by_default() -> None:
+    settings = Settings(llm_provider_mail="gemini", gemini_api_key="k", allow_mail_to_cloud=False)
+    with pytest.raises(CloudNotAllowedError):
+        create_provider(settings, "mail")
+    allowed = settings.model_copy(update={"allow_mail_to_cloud": True})
+    assert create_provider(allowed, "mail") is not None
