@@ -1,6 +1,7 @@
 """Command line interface: `python -m radar <command>`."""
 
 import logging
+from pathlib import Path
 
 import psycopg
 import typer
@@ -21,6 +22,8 @@ from radar.llm.prompts import PROMPT_VERSION, SYSTEM_PROMPT, PostingInput, build
 from radar.llm.schema import EXTRACTION_JSON_SCHEMA
 from radar.pipeline.enrich import run_enrich
 from radar.pipeline.fetch import TooSoonError, run_fetch
+from radar.pipeline.match import run_match
+from radar.profile import default_profile_path, load_profile
 from radar.settings import PROJECT_ROOT, Settings, get_settings
 from radar.skills import load_taxonomy
 from radar.text import html_to_text
@@ -158,6 +161,58 @@ def enrich_cmd(
         typer.secho(f"Stopped early: {summary.stopped_reason}", fg=typer.colors.YELLOW, err=True)
     if summary.status == "failed":
         raise typer.Exit(code=1)
+
+
+@app.command("match")
+def match_cmd(
+    profile_path: str | None = typer.Option(
+        None,
+        "--profile",
+        "-p",
+        help="Profile YAML (default: profile/profile.yaml, else the demo profile).",
+    ),
+    top: int = typer.Option(15, "--top", "-n", min=0, help="How many best matches to list."),
+    show_all: bool = typer.Option(
+        False, "--all", help="Also list postings that do not fit the wishes."
+    ),
+) -> None:
+    """Rate every open, enriched posting against a profile (locally, without any LLM)."""
+    settings = get_settings()
+    taxonomy = load_taxonomy(settings.config_dir / "skills.yaml")
+    path = Path(profile_path) if profile_path else default_profile_path()
+    try:
+        profile = load_profile(path, taxonomy)
+    except (OSError, ValueError) as exc:
+        typer.secho(f"Cannot read profile {path}: {exc}", fg=typer.colors.RED, err=True)
+        raise typer.Exit(code=2) from exc
+    for warning in profile.warnings:
+        typer.secho(f"Profile: {warning}", fg=typer.colors.YELLOW, err=True)
+    try:
+        summary = run_match(settings.database_url, profile, taxonomy.categories)
+    except psycopg.OperationalError as exc:
+        raise _db_unreachable(exc) from exc
+
+    ranked = summary.ranked()
+    fitting = [r for r in ranked if r.result.fits_wishes]
+    counts = {
+        k: sum(1 for r in fitting if r.result.rating == k) for k in ("strong", "partial", "weak")
+    }
+    typer.echo(
+        f"Profile '{profile.id}' ({path.name}): {len(ranked)} postings rated, "
+        f"{len(fitting)} fit your wishes (strong {counts['strong']}, partial {counts['partial']}, "
+        f"weak {counts['weak']})."
+    )
+    if summary.open_without_enrichment > 0:
+        typer.echo(
+            f"{summary.open_without_enrichment} open postings are not enriched yet "
+            "(run `radar enrich`)."
+        )
+    shown = (ranked if show_all else fitting)[:top]
+    for r in shown:
+        mark = "" if r.result.fits_wishes else "  [does not fit wishes]"
+        typer.echo(f"\n{r.result.rating:7} {r.result.score:4.0%}  {r.company}: {r.title}{mark}")
+        typer.echo(f"        {r.url}")
+        typer.echo(f"        {r.result.explanation}")
 
 
 EVAL_DIR = PROJECT_ROOT / "eval"
