@@ -100,3 +100,21 @@ def test_robots_is_fetched_once_per_host(client: PoliteClient) -> None:
     client.get_json("https://a.example/jobs")
     client.get_json("https://a.example/jobs")
     assert robots.call_count == 1
+
+
+@respx.mock
+def test_robots_is_requested_as_text_and_4xx_means_unrestricted(client: PoliteClient) -> None:
+    robots = respx.get("https://a.example/robots.txt").respond(406)
+    respx.get("https://a.example/jobs").respond(json={"ok": True})
+    assert client.get_json("https://a.example/jobs") == {"ok": True}
+    assert robots.calls[0].request.headers["Accept"].startswith("text/plain")
+
+
+@respx.mock
+def test_non_json_answer_is_a_clear_source_error(client: PoliteClient) -> None:
+    from radar.http import UnexpectedResponseError
+
+    respx.get("https://a.example/robots.txt").respond(404)
+    respx.get("https://a.example/jobs").respond(200, text="Please try again later")
+    with pytest.raises(UnexpectedResponseError, match="Please try again later"):
+        client.get_json("https://a.example/jobs")

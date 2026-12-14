@@ -91,10 +91,10 @@ class PoliteClient:
     # -- public API ---------------------------------------------------------------------------
 
     def get_json(self, url: str, params: dict[str, Any] | None = None) -> Any:
-        return self.request("GET", url, params=params).json()
+        return _decode_json(self.request("GET", url, params=params))
 
     def post_json(self, url: str, body: dict[str, Any]) -> Any:
-        return self.request("POST", url, json=body).json()
+        return _decode_json(self.request("POST", url, json=body))
 
     def request(self, method: str, url: str, **kwargs: Any) -> httpx.Response:
         self.ensure_allowed(url)
@@ -147,14 +147,33 @@ class PoliteClient:
         robots = self._robots.get(origin)
         if robots is None:
             try:
-                response = self._send_with_retry("GET", f"{origin}/robots.txt")
+                response = self._send_with_retry(
+                    "GET", f"{origin}/robots.txt", headers={"Accept": "text/plain, */*"}
+                )
                 robots = RobotsTxt.parse(response.text)
             except httpx.HTTPStatusError as exc:
-                if exc.response.status_code != 404:
+                # RFC 9309: a 4xx answer means "unavailable", i.e. no restrictions. (401/403 never
+                # get here: they raise SourceBlockedError and the source is skipped.)
+                if not 400 <= exc.response.status_code < 500:
                     raise
-                robots = RobotsTxt.allow_all()  # RFC 9309: no robots.txt means no restrictions
+                robots = RobotsTxt.allow_all()
             self._robots[origin] = robots
         return robots
+
+
+class UnexpectedResponseError(SourceError):
+    """The source answered, but not with the JSON we expect (e.g. "Please try again later")."""
+
+
+def _decode_json(response: httpx.Response) -> Any:
+    try:
+        return response.json()
+    except ValueError as exc:
+        snippet = " ".join(response.text[:80].split())
+        raise UnexpectedResponseError(
+            f"{response.request.url.host} returned non-JSON (HTTP {response.status_code}): "
+            f"{snippet!r}"
+        ) from exc
 
 
 def _looks_like_captcha(response: httpx.Response) -> bool:

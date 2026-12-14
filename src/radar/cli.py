@@ -39,6 +39,8 @@ def _db_unreachable(exc: Exception) -> typer.Exit:
 def main(verbose: bool = typer.Option(False, "--verbose", "-v", help="Debug logging.")) -> None:
     level = "DEBUG" if verbose else get_settings().log_level
     logging.basicConfig(level=level, format="%(asctime)s %(levelname)-7s %(name)s: %(message)s")
+    # httpx logs every request at INFO; our client already logs what matters.
+    logging.getLogger("httpx").setLevel(logging.DEBUG if verbose else logging.WARNING)
 
 
 @app.command("migrate")
@@ -118,5 +120,7 @@ def sources_check_cmd() -> None:
                 verdict = "allowed"
             except SourceError as exc:
                 verdict = f"NOT allowed ({type(exc).__name__})"
+            except Exception as exc:  # report and continue with the next company
+                verdict = f"check failed ({type(exc).__name__})"
             state = "active" if company.active else "inactive"
             typer.echo(f"{company.slug:12} {state:8} robots.txt: {verdict:30} {url}")
