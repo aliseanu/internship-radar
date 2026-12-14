@@ -6,7 +6,7 @@ structured requirements with an LLM, and matches every posting against a candida
 an explainable rating. The data is exposed to AI agents through an MCP server and to humans
 through a Streamlit dashboard.
 
-> **Status:** work in progress (M2 of 7). This README only describes what is already implemented;
+> **Status:** work in progress (M3 of 7). This README only describes what is already implemented;
 > see the roadmap below and [`CHANGELOG.md`](CHANGELOG.md) for details per milestone.
 
 ## Roadmap
@@ -15,8 +15,8 @@ through a Streamlit dashboard.
 |---|---|---|
 | M1 | Project skeleton, PostgreSQL schema, migrations, CI | ✅ done (`m1`) |
 | M2 | Source adapters (Greenhouse, Eightfold, Workday), history tracking, run log | ✅ done (`m2`) |
-| M3 | LLM enrichment with structured output, skill normalisation, evaluation set | ⏳ next |
-| M4 | Explainable profile matching | planned |
+| M3 | LLM enrichment with structured output, skill normalisation, evaluation set | ✅ done (`m3`) |
+| M4 | Explainable profile matching | ⏳ next |
 | M5 | Streamlit dashboard | planned |
 | M6 | MCP server for agents | planned |
 | M7 | Daily automation, documentation | planned |
@@ -51,6 +51,8 @@ uv run python -m radar migrate           # apply SQL migrations
 uv run python -m radar migrate --status  # show applied migrations
 uv run python -m radar sources check     # robots.txt check for every configured company
 uv run python -m radar fetch             # fetch all active companies (max. once per 20 h)
+uv run python -m radar enrich           # LLM enrichment of new/changed postings (needs LLM_PROVIDER)
+uv run python -m radar eval             # score the enrichment against the evaluation set
 ```
 
 `fetch` prints one line per company (found / new / changed / closed) and records the same in the
@@ -98,7 +100,46 @@ GROUP BY 1
 ORDER BY open_jobs DESC;
 ```
 
-More: new postings since the last run, average time online per company, source health.
+More: new postings since the last run, average time online per company, source health,
+most requested skills, postings by kind and topic.
+
+## LLM enrichment
+
+`radar enrich` sends each new or changed posting once to an LLM and stores structured fields:
+kind (internship, working student, thesis, entry level), topic, start date, duration, deadline,
+language, remote policy, and required / optional skills.
+
+* **Exchangeable provider:** `LLM_PROVIDER=gemini` (Google AI Studio free tier, no billing),
+  `ollama` (local model) or `none` (the rest of the pipeline works without an LLM).
+* **Validated output:** the model answers in JSON mode with a deliberately simple schema; every
+  answer is validated again with Pydantic before it is stored. Invalid answers are counted, never
+  stored.
+* **Cached:** a posting is sent only once per (text hash, model, prompt version).
+* **Normalised skills:** free-text skill names are mapped to canonical names through a curated
+  taxonomy ([`config/skills.yaml`](config/skills.yaml)); unknown names are collected for review.
+* **Fails fast:** quota (429) and authentication errors stop the run; overload (503) is retried
+  with backoff.
+* Only public job postings are sent to the LLM, never the private profile.
+
+### Evaluation
+
+[`eval/cases.yaml`](eval/cases.yaml) contains expected values for 16 real postings (all companies,
+all job kinds, German and English), written from the posting text before looking at any model
+answer. Model answers are recorded in [`eval/responses/`](eval/responses/), so the score is
+reproducible offline (`radar eval`).
+
+Result for `gemini-3.5-flash-lite`, prompt version 1 (measured 2026-12-14):
+
+| Field | Correct |
+|---|---|
+| job kind, topic, language, remote, start "as soon as possible", min. duration, deadline | 16/16 each |
+| start date | 15/16 |
+| max. duration | 15/16 |
+| Skills (canonical names) | precision 95.7 %, recall 90.9 %, F1 93.2 % |
+
+Caveats: 16 cases are a small sample, several fields allow more than one acceptable value for
+genuinely ambiguous postings, and skill labels involve judgement. The numbers show that the
+extraction is usable and make prompt changes comparable; they are not a benchmark.
 
 ## Sources
 

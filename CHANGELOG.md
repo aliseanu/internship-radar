@@ -6,6 +6,25 @@ tagged in git (`m1`, `m2`, ...).
 
 ## [Unreleased]
 
+## [m3] – 2026-12-14 – LLM enrichment and evaluation
+
+### Added
+- `python -m radar enrich [--limit N]`: extracts kind, topic, start, duration, deadline,
+  language, remote policy and required/optional skills from new or changed postings.
+- Provider layer for Gemini (REST `generateContent`, JSON mode) and Ollama, selected with
+  `LLM_PROVIDER`; `none` keeps the project working without an LLM.
+- Provider-neutral JSON schema plus Pydantic validation of every answer; cache by
+  (text hash, model, prompt version); one transaction per posting.
+- Curated skill taxonomy `config/skills.yaml` with aliases; unknown skills are counted in
+  `unmapped_skills`.
+- Evaluation set of 16 hand-labelled postings, recorded model answers and
+  `python -m radar eval [--from-db | --live] [--mistakes]`.
+- SQL queries: most requested skills, postings by kind and topic.
+
+### Changed
+- Default model `gemini-3.5-flash-lite` (`gemini-2.5-flash` was shut down on 2026-12-01;
+  `gemini-3.6-flash` was overloaded in the first live test).
+
 ## [m2] – 2026-12-14 – First pipeline: sources, history, run log
 
 ### Added
