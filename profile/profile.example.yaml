@@ -1,0 +1,30 @@
+# Demo profile (public). Copy it to profile/profile.yaml and fill in your own data:
+#
+#     copy profile\profile.example.yaml profile\profile.yaml
+#
+# profile/profile.yaml is git-ignored, stays on your computer and is never sent to an LLM:
+# matching is rule-based and runs locally.
+#
+# Skill names: any spelling from config/skills.yaml works ("Postgres", "Deutsch", "MS Excel").
+# Unknown names are reported by `radar match` and ignored.
+
+id: demo                      # lower-case, used to store the matches (profile_matches.profile_id)
+description: Business informatics student looking for an AI / data internship (demo).
+
+wishes:                       # hard criteria: postings that violate one are marked "does not fit"
+  job_kinds: [internship, working_student, thesis]   # internship | working_student | thesis | entry_level | other
+  topics: [ai, data, software, consulting]           # empty list = every topic
+  start_from: 2027-02-01      # postings that start earlier do not fit ("as soon as possible" is allowed)
+  start_until: 2027-05-31
+  duration_months_min: 3      # the posting's duration range must overlap this range
+  duration_months_max: 6
+  locations: [Nordrhein-Westfalen, Berlin, München]  # cities or federal states; [] = all of Germany
+  remote_ok: true             # remote postings fit wherever they are
+  languages: [de, en]         # language of the posting
+  exclude_title_words: [vertrieb, sales]             # personal "not for me" words in titles
+
+skills:
+  have: [Business Informatics, Python, SQL, Excel, Power BI, Data Analysis,
+         Business Process Management, Project Management, Agile Methods, SAP, Git,
+         German, English]
+  learning: [Machine Learning, Generative AI, Docker]  # counts as half a match
