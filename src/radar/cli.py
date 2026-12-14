@@ -8,8 +8,11 @@ import typer
 from radar.config import EightfoldConfig, GreenhouseConfig, WorkdayConfig, load_companies
 from radar.db.migrate import MigrationError, migrate, migration_status
 from radar.http import PoliteClient, SourceError
+from radar.llm import MissingApiKeyError, create_provider
+from radar.pipeline.enrich import run_enrich
 from radar.pipeline.fetch import TooSoonError, run_fetch
 from radar.settings import Settings, get_settings
+from radar.skills import load_taxonomy
 
 app = typer.Typer(
     help="Praktikums-Radar: collect, enrich and match tech internship postings.",
@@ -97,6 +100,50 @@ def fetch_cmd(
             line + (f"  {o.error[:80]}" if o.error and o.status != "skipped_inactive" else "")
         )
     typer.echo(f"Run {summary.run_id}: {summary.status} ({requests} HTTP requests)")
+    if summary.status == "failed":
+        raise typer.Exit(code=1)
+
+
+@app.command("enrich")
+def enrich_cmd(
+    limit: int = typer.Option(50, "--limit", "-n", min=1, help="Maximum postings per run."),
+) -> None:
+    """Extract structured facts from new or changed postings with the configured LLM."""
+    settings = get_settings()
+    try:
+        provider = create_provider(settings)
+    except MissingApiKeyError as exc:
+        typer.secho(str(exc), fg=typer.colors.RED, err=True)
+        raise typer.Exit(code=2) from exc
+    if provider is None:
+        typer.echo("LLM_PROVIDER=none: enrichment is switched off, nothing to do.")
+        return
+    taxonomy = load_taxonomy(settings.config_dir / "skills.yaml")
+    try:
+        summary = run_enrich(
+            settings.database_url,
+            provider,
+            taxonomy,
+            limit=limit,
+            max_chars=settings.enrich_max_chars,
+        )
+    except psycopg.OperationalError as exc:
+        raise _db_unreachable(exc) from exc
+    finally:
+        provider.close()
+
+    remaining = summary.pending_before - summary.enriched
+    typer.echo(
+        f"Run {summary.run_id}: {summary.status} with {summary.model} - "
+        f"{summary.enriched} enriched, {summary.failed} invalid answers, "
+        f"{summary.skills_linked} skills linked, {max(remaining, 0)} still pending, "
+        f"{provider.request_count} LLM requests."
+    )
+    if summary.new_unmapped:
+        typer.echo("Unmapped skills (add to config/skills.yaml?): " + ", ".join(
+            sorted(summary.new_unmapped)[:20]))  # fmt: skip
+    if summary.stopped_reason:
+        typer.secho(f"Stopped early: {summary.stopped_reason}", fg=typer.colors.YELLOW, err=True)
     if summary.status == "failed":
         raise typer.Exit(code=1)
 
