@@ -45,7 +45,7 @@ class LLMProvider(ABC):
         transport: httpx.BaseTransport | None = None,
         sleep: Callable[[float], None] = time.sleep,
         clock: Callable[[], float] = time.monotonic,
-        max_attempts: int = 3,
+        max_attempts: int = 5,
     ) -> None:
         self._http = httpx.Client(timeout=timeout_seconds, transport=transport)
         self._min_interval = min_interval_seconds
@@ -64,7 +64,8 @@ class LLMProvider(ABC):
         @retry(
             retry=retry_if_exception_type(_RetryableError),
             stop=stop_after_attempt(self._max_attempts),
-            wait=wait_exponential(multiplier=2, max=30),
+            # 503 "high demand" on the free tier often lasts tens of seconds: 5, 10, 20, 40 s.
+            wait=wait_exponential(multiplier=5, max=60),
             sleep=self._sleep,
             reraise=True,
         )
