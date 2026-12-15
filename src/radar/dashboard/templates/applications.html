@@ -5,7 +5,7 @@
 {% block sub %}
   Stand {{ today | d(true) }}
   {% if new_count %} · <span class="new">{{ new_count }} neu seit gestern</span>{% endif %}
-  · nur lesend, Status kommt aus dem täglichen Mail-Check
+  · Status kommt aus dem täglichen Mail-Check, neue Bewerbungen über „+ Bewerbung“
 {% endblock %}
 {% block content %}
 <div class="figs">
@@ -58,7 +58,7 @@
         <tr class="{% if a.changed_recently %}new{% endif %}" tabindex="0" data-href="/bewerbung/{{ a.id }}"
             data-text="{{ (a.company ~ ' ' ~ a.title ~ ' ' ~ a.location ~ ' ' ~ a.note ~ ' ' ~ label[a.status]) | lower }}">
           <td class="rn">{{ loop.index + 1 }}</td>
-          <td class="co">{{ a.company }}{% if a.changed_recently %}<span class="badge">NEU</span>{% endif %}</td>
+          <td class="co">{{ a.company }}{% if a.changed_recently %}<span class="badge">NEU</span>{% endif %}{% if a.created_by == "mail" %}<span class="auto" title="Automatisch aus einer Mail angelegt">auto</span>{% endif %}</td>
           <td class="ro" title="{{ a.title }}">{{ a.title }}</td>
           <td>{{ a.location }}</td>
           <td class="st" style="background:{{ color[a.status] }}">{{ label[a.status] }}</td>
@@ -98,6 +98,6 @@
     {% endfor %}
   </ul>
 </section>
-<p class="note">Das Modell hat diese Mails als Bewerbungsmails erkannt, konnte sie aber keiner Bewerbung eindeutig zuordnen. Deshalb hat sich nichts geändert.</p>
+<p class="note">Das Modell hat diese Mails als Bewerbungsmails erkannt, konnte sie aber keiner Bewerbung eindeutig zuordnen. Deshalb hat sich nichts geändert. Fehlt die Bewerbung, trag sie über „+ Bewerbung“ ein.</p>
 {% endif %}
 {% endblock %}

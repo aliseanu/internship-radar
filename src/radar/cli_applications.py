@@ -153,14 +153,16 @@ def check_cmd(
         f"{s.classified} judged by the model ({s.average_seconds:.1f} s each), {s.failed} failed."
     )
     typer.echo(
-        f"Application mails: {s.application_mails}, of which {s.unassigned} could not be "
-        "assigned to an application (nothing changed for those)."
+        f"Application mails: {s.application_mails}, {s.created} created a new application, "
+        f"{s.unassigned} could not be assigned (nothing changed for those)."
     )
     if s.changes:
         typer.secho("\nChanges:", bold=True)
         for ch in s.changes:
             title = f" - {ch.title}" if ch.title else ""
             what = f"{ch.old} -> {ch.new}" if ch.old != ch.new else ch.new
+            if ch.created:
+                what = f"NEW (from mail) -> {ch.new}"
             appt = f", Termin {ch.appointment.day}" if ch.appointment else ""
             if ch.appointment and ch.appointment.at:
                 appt += f" {ch.appointment.at:%H:%M}"

@@ -57,6 +57,7 @@ class Application:
     changed_recently: bool
     mail_count: int
     job_id: int | None
+    created_by: str
 
     @property
     def is_open(self) -> bool:
@@ -81,7 +82,7 @@ _APPLICATION_COLUMNS = """
               AND e.created_at > now() - interval '24 hours'),
     (SELECT count(*) FROM mail_messages m WHERE m.application_id = a.id
        AND m.outcome = 'classified'),
-    a.job_id
+    a.job_id, a.created_by
 """
 
 

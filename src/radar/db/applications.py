@@ -12,6 +12,7 @@ from radar.applications import (
     Appointment,
     AppRef,
     Status,
+    is_ats,
     keep_appointment,
     mail_status,
     next_status,
@@ -101,6 +102,7 @@ class Change:
     old: Status
     new: Status
     appointment: Appointment | None = None  # set when the mail brought a new appointment
+    created: bool = False  # the mail created this application
 
 
 def apply_mail(
@@ -169,6 +171,50 @@ def apply_mail(
     )
 
 
+AUTO_NOTE = "Automatisch angelegt aus einer Mail"
+
+
+def create_from_mail(conn: Conn, c: MailClassification, message: MailMessage) -> int:
+    """Create an application for a mail that proves one was sent (see `may_create`).
+
+    It starts as "beworben" on the day the mail arrived; `apply_mail` then moves it to the
+    mail's status. Only the sender domain is kept, and not for applicant tracking systems.
+    """
+    domain = "" if is_ats(message.sender_domain) else message.sender_domain
+    row = conn.execute(
+        """
+        INSERT INTO applications (company_name, title, status, applied_on, sender_domain,
+            created_by)
+        VALUES (%s, %s, 'beworben', %s, %s, 'mail') RETURNING id
+        """,
+        (
+            c.firma.strip()[:200],
+            c.stelle.strip()[:300],
+            message.received_at.astimezone().date(),
+            domain,
+        ),
+    ).fetchone()
+    assert row is not None  # noqa: S101 - RETURNING always yields a row
+    return int(row[0])
+
+
+def add_event(
+    conn: Conn,
+    application_id: int,
+    *,
+    occurred_on: date,
+    status: Status,
+    note: str,
+    source: Literal["mail", "manual", "import"],
+    gmail_id: str | None = None,
+) -> None:
+    conn.execute(
+        "INSERT INTO application_events (application_id, occurred_on, status, note, source, "
+        "gmail_id) VALUES (%s, %s, %s, %s, %s, %s)",
+        (application_id, occurred_on, status, note[:300], source, gmail_id),
+    )
+
+
 def _domain_of(address: str) -> str:
     """Keep only the domain of a contact address: no personal data of recruiters."""
     return address.rpartition("@")[2].strip().lower() if "@" in address else ""
@@ -201,8 +247,8 @@ def import_artifact(conn: Conn, path: Path) -> ImportSummary:
             """
             INSERT INTO applications (company_name, title, status, applied_on, deadline,
                 location, channel, sender_domain, link, note, appointment_date,
-                appointment_time, appointment_kind, import_ref, updated_at)
-            VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s,
+                appointment_time, appointment_kind, import_ref, created_by, updated_at)
+            VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, 'import',
                     coalesce(%s, now()))
             ON CONFLICT (import_ref) DO NOTHING
             RETURNING id

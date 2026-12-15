@@ -190,3 +190,27 @@ the data is a `pg_dump -Fc` / `pg_restore` pair, tested by restoring into a fres
 comparing row counts. Mails are processed in one place only; the task on the development PC is
 removed after the move.
 
+## D27 – Entering applications: forms in the dashboard, new applications from mails
+
+Applications are tracked only where the user applies, so they must be easy to enter. Two ways:
+
+* **Dashboard forms** ("+ Bewerbung", edit, status) instead of a CLI command, because the
+  database now lives on the mini PC and the form works from phone and laptop. This revises the
+  read-only rule of D24 in a narrow way: pages still read through a read-only session; only the
+  form routes open a writing session, and only for the statements in `dashboard/writes.py`.
+  Deleting is possible only for applications the mail run created (a wrong detection); entries
+  you made or imported cannot be deleted in the browser. A status set by hand may go backwards
+  (corrections) and is recorded as a "manual" event.
+* **Created by the mail run** when the model recognises an acknowledgement or a later step
+  (query, interview, offer), names the company, and there is no application at that company at
+  all. Rejections and unclear mails do not create one; several applications at one company with
+  an unclear match stay unassigned, since a new entry would most likely be a duplicate. The
+  entry is marked ("auto") so it can be checked.
+
+Security of the forms: Basic auth alone does not stop cross-site request forgery, because the
+browser resends the credentials to any page that posts to the dashboard. Every form therefore
+carries a random token (new on every start) that another site cannot read, and a request whose
+Origin/Referer is another host is refused. Links must start with http(s):// so a stored link
+cannot run script. Forms are parsed with the standard library (`parse_qs`) instead of adding
+`python-multipart`, since no file is ever uploaded.
+

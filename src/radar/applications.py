@@ -224,6 +224,24 @@ def _title_overlap(a: str, b: str) -> int:
     return len(wa & wb)
 
 
+def same_company_applications(
+    applications: list[AppRef], *, company: str, sender: str
+) -> list[AppRef]:
+    """All applications at the company a mail is from (by company name or sender domain)."""
+    local, _, domain = sender.lower().rpartition("@")
+    hints = [company] if company else []
+    if domain and not is_ats(domain):
+        hints.append(domain_label(domain))
+    elif local:
+        hints.append(re.split(r"[^a-z0-9]", local)[0])
+    return [
+        app
+        for app in applications
+        if (domain and not is_ats(domain) and app.sender_domain == domain)
+        or any(same_company(h, app.company_name) for h in hints if h)
+    ]
+
+
 def assign(
     applications: list[AppRef], *, company: str, sender: str, job_title: str = ""
 ) -> AppRef | None:
@@ -233,22 +251,32 @@ def assign(
     mails sent by an applicant tracking system (e.g. kranich@myworkday.com) the local part names the
     company.
     """
-    local, _, domain = sender.lower().rpartition("@")
-    hints = [company] if company else []
-    if domain and not is_ats(domain):
-        hints.append(domain_label(domain))
-    elif local:
-        hints.append(re.split(r"[^a-z0-9]", local)[0])
-
-    found = [
-        app
-        for app in applications
-        if (domain and not is_ats(domain) and app.sender_domain == domain)
-        or any(same_company(h, app.company_name) for h in hints if h)
-    ]
+    found = same_company_applications(applications, company=company, sender=sender)
     if len(found) <= 1:
         return found[0] if found else None
     # Several applications at the same company: the job title decides, otherwise unclear.
     scored = sorted(found, key=lambda a: _title_overlap(job_title, a.title), reverse=True)
     best, second = (_title_overlap(job_title, a.title) for a in scored[:2])
     return scored[0] if best > second else None
+
+
+#: Mail statuses that create an application when none exists at that company yet: the mail
+#: proves an application was sent. A rejection or an unclear mail ("sonstiges") does not.
+CREATES_APPLICATION: frozenset[MailStatus] = frozenset(
+    {"eingangsbestaetigung", "rueckfrage", "interview_einladung", "zusage"}
+)
+
+
+def may_create(
+    applications: list[AppRef], *, company: str, sender: str, status: MailStatus
+) -> bool:
+    """True when an application mail should create a new application.
+
+    Only when the model named the company, the mail moves an application forward, and there is
+    no application at that company at all. Several applications at one company with an unclear
+    match stay unassigned: then a new entry would most likely be a duplicate.
+    """
+    name = company.strip()
+    if len(company_tokens(name)) == 0 or status not in CREATES_APPLICATION:
+        return False
+    return not same_company_applications(applications, company=name, sender=sender)

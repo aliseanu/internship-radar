@@ -11,16 +11,17 @@ Steps per run:
 
 Every mail is committed on its own, so an interrupted run (model PC switched off) keeps its work.
 When it is unclear which application a mail belongs to, nothing is changed: the mail is stored
-as unassigned and shows up in the summary.
+as unassigned and shows up in the summary. An acknowledgement (or a later step) from a company
+you have no application at yet creates one, marked as created automatically.
 """
 
 import logging
 from collections.abc import Callable
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import date, datetime, timedelta
 from typing import Protocol
 
-from radar.applications import assign
+from radar.applications import assign, may_create
 from radar.db import applications as app_db
 from radar.db.repository import Conn, finish_run, last_successful_run_started_at, start_run
 from radar.llm import LLMProvider, LLMStopError
@@ -50,6 +51,7 @@ class CheckSummary:
     failed: int = 0
     application_mails: int = 0
     unassigned: int = 0
+    created: int = 0
     durations_ms: list[int] = field(default_factory=list)
     changes: list[app_db.Change] = field(default_factory=list)
     stopped: str | None = None
@@ -129,14 +131,21 @@ def _handle(
     summary.classified += 1
     summary.durations_ms.append(result.duration_ms)
 
-    app = None
+    app_id: int | None = None
+    create = False
     if c.ist_bewerbungsmail:
         summary.application_mails += 1
         refs = app_db.application_refs(conn)
         app = assign(refs, company=c.firma, sender=message.sender, job_title=c.stelle)
-        if app is None:
+        if app is not None:
+            app_id = app.id
+        elif may_create(refs, company=c.firma, sender=message.sender, status=c.status):
+            create = True
+        else:
             summary.unassigned += 1
     with conn.transaction():
+        if create:
+            app_id = app_db.create_from_mail(conn, c, message)
         app_db.save_mail(
             conn,
             message,
@@ -144,9 +153,23 @@ def _handle(
             classification=c,
             model=provider.model_id,
             duration_ms=result.duration_ms,
-            application_id=app.id if app else None,
+            application_id=app_id,
         )
-        if app is not None:
-            change = app_db.apply_mail(conn, app.id, c, message, today)
-            if change:
-                summary.changes.append(change)
+        if app_id is None:
+            return
+        if create:
+            summary.created += 1
+            app_db.add_event(
+                conn,
+                app_id,
+                occurred_on=message.received_at.astimezone().date(),
+                status="beworben",
+                note=app_db.AUTO_NOTE,
+                source="mail",
+                gmail_id=message.gmail_id,
+            )
+        change = app_db.apply_mail(conn, app_id, c, message, today)
+        if change and create:
+            change = replace(change, created=True)
+        if change:
+            summary.changes.append(change)

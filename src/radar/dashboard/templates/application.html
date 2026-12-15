@@ -5,6 +5,16 @@
 {% block sub %}{{ a.title or "ohne Stellentitel" }}{% endblock %}
 {% block content %}
 <a class="back" href="/">&larr; alle Bewerbungen</a>
+<a class="back edit-link" href="/bewerbung/{{ a.id }}/bearbeiten">Bearbeiten</a>
+{% if a.created_by == "mail" %}
+<div class="autonote">
+  <p>Automatisch aus einer Mail angelegt. Bitte Firma und Stelle kurz prüfen{% if not a.title %} und die Stelle ergänzen{% endif %}.</p>
+  <form method="post" action="/bewerbung/{{ a.id }}/loeschen" data-confirm="Diese automatisch angelegte Bewerbung löschen? Die Mails bleiben gespeichert.">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <button type="submit" class="danger">Falsch erkannt: löschen</button>
+  </form>
+</div>
+{% endif %}
 <div class="cells">
   <div><span>Status</span><b class="chip" style="background:{{ color[a.status] }}">{{ label[a.status] }}</b>{% if a.changed_recently %}<span class="badge">NEU</span>{% endif %}</div>
   <div><span>Beworben am</span><b class="num">{{ a.applied_on | d(true) or "-" }}</b></div>
@@ -15,6 +25,18 @@
   <div><span>Über</span><b>{{ a.channel or "-" }}</b></div>
   <div><span>Anzeige</span><b>{% if a.link %}<a href="{{ a.link }}" target="_blank" rel="noopener noreferrer">öffnen</a>{% else %}-{% endif %}</b></div>
 </div>
+<form class="quick" method="post" action="/bewerbung/{{ a.id }}/status">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <label>Status ändern
+    <select name="status">
+      {% for key, name in label.items() %}
+      <option value="{{ key }}" {% if key == a.status %}selected{% endif %}>{{ name }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <input name="notiz" maxlength="300" placeholder="Notiz zum Verlauf (optional)" aria-label="Notiz zum Verlauf">
+  <button type="submit">Speichern</button>
+</form>
 {% if a.note %}
 <section class="panel"><h2>Notiz</h2><p class="none" style="white-space:pre-wrap;color:var(--ink)">{{ a.note }}</p></section>
 {% endif %}

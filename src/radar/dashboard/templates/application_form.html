@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% set page = "new" if application_id is none else "apps" %}
+{% block title %}{% if application_id is none %}Neue Bewerbung{% else %}Bewerbung bearbeiten{% endif %}{% endblock %}
+{% block heading %}{% if application_id is none %}Neue Bewerbung{% else %}{{ v.firma or "Bewerbung" }} bearbeiten{% endif %}{% endblock %}
+{% block sub %}Pflicht ist nur die Firma. Den Status ändert danach auch der tägliche Mail-Check.{% endblock %}
+{% block content %}
+<a class="back" href="{% if application_id is none %}/{% else %}/bewerbung/{{ application_id }}{% endif %}">&larr; zurück</a>
+{% if errors %}
+<div class="errors" role="alert">
+  {% for e in errors %}<p>{{ e }}</p>{% endfor %}
+</div>
+{% endif %}
+<form class="edit" method="post" action="{% if application_id is none %}/neu{% else %}/bewerbung/{{ application_id }}/bearbeiten{% endif %}">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <label class="wide">Firma *<input name="firma" value="{{ v.firma or '' }}" required maxlength="200" autocomplete="off"></label>
+  <label class="wide">Stelle<input name="stelle" value="{{ v.stelle or '' }}" maxlength="300" autocomplete="off"></label>
+  <label>Status
+    <select name="status">
+      {% for key, name in label.items() %}
+      <option value="{{ key }}" {% if key == v.status %}selected{% endif %}>{{ name }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label>Beworben am<input type="date" name="beworben" value="{{ v.beworben or '' }}"></label>
+  <label>Bewerbungsfrist<input type="date" name="frist" value="{{ v.frist or '' }}"></label>
+  <label>Ort<input name="ort" value="{{ v.ort or '' }}" maxlength="200"></label>
+  <label>Über (z. B. Website, LinkedIn)<input name="ueber" value="{{ v.ueber or '' }}" maxlength="100"></label>
+  <label class="wide">Link zur Anzeige<input type="url" name="link" value="{{ v.link or '' }}" maxlength="1000" placeholder="https://"></label>
+  <label>Termin<input type="date" name="termin_datum" value="{{ v.termin_datum or '' }}"></label>
+  <label>Uhrzeit<input type="time" name="termin_zeit" value="{{ v.termin_zeit or '' }}"></label>
+  <label>Art des Termins<input name="termin_art" value="{{ v.termin_art or '' }}" maxlength="100" placeholder="Interview, Assessment Center ..."></label>
+  <label class="wide">Notiz<textarea name="notiz" rows="4" maxlength="4000">{{ v.notiz or '' }}</textarea></label>
+  <div class="wide actions"><button type="submit">Speichern</button></div>
+</form>
+{% endblock %}

@@ -17,6 +17,7 @@
   <nav aria-label="Bereiche">
     <a href="/" {% if page == "apps" %}aria-current="page"{% endif %}>Bewerbungen</a>
     <a href="/stellen" {% if page == "jobs" %}aria-current="page"{% endif %}>Stellen</a>
+    <a href="/neu" class="add" {% if page == "new" %}aria-current="page"{% endif %}>+ Bewerbung</a>
   </nav>
 </header>
 {% block content %}{% endblock %}

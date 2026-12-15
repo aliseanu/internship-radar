@@ -105,3 +105,25 @@ footer .partial { color: var(--warn); }
   .panel li, .panel.mails li, .panel.history li { grid-template-columns: 110px minmax(0, 1fr); }
   .panel li > *:nth-child(n+3) { grid-column: 1 / -1; border-top: 1px solid var(--grid); }
 }
+
+/* Forms: enter and correct applications (same grid look as the cells) */
+nav a.add { color: var(--green); }
+.edit-link { margin-left: 14px; }
+form.edit { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); background: var(--cell); border-top: 1px solid var(--grid); border-left: 1px solid var(--grid); }
+form.edit label { display: flex; flex-direction: column; gap: 4px; padding: 6px 10px; border-right: 1px solid var(--grid); border-bottom: 1px solid var(--grid); background: var(--cell); color: var(--mute); font-size: 13px; }
+form.edit .wide { grid-column: 1 / -1; }
+form input, form select, form textarea { font: inherit; font-size: 16px; color: var(--ink); background: var(--bg); border: 1px solid var(--grid); padding: 6px 8px; min-height: 36px; }
+form select option { background: #111; }
+form textarea { resize: vertical; }
+form .actions { padding: 8px 10px; background: var(--head); border-right: 1px solid var(--grid); border-bottom: 1px solid var(--grid); }
+button { font: inherit; font-size: 14px; font-weight: 700; color: #04130a; background: var(--green); border: 0; padding: 9px 16px; cursor: pointer; }
+button:focus-visible { outline: 2px solid var(--sel); outline-offset: 2px; }
+button.danger { background: transparent; color: var(--red); border: 1px solid var(--red); font-weight: 500; }
+form.quick { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-end; border: 1px solid var(--grid); background: var(--cell); padding: 8px 10px; margin-bottom: 8px; }
+form.quick label { display: flex; flex-direction: column; gap: 4px; color: var(--mute); font-size: 13px; }
+form.quick input[name=notiz] { flex: 1; min-width: 180px; }
+.errors { border: 1px solid var(--red); color: var(--red); background: var(--cell); padding: 4px 10px; margin-bottom: 8px; font-size: 14px; }
+.errors p { margin: 4px 0; }
+.autonote { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: space-between; border: 1px solid var(--warn); background: var(--cell); padding: 6px 10px; margin-bottom: 8px; font-size: 14px; }
+.autonote p { margin: 0; color: var(--warn); }
+.auto { margin-left: 6px; padding: 0 5px; border: 1px solid var(--warn); color: var(--warn); font-size: 11px; font-weight: 700; vertical-align: 1px; }

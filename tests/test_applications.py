@@ -11,6 +11,7 @@ from radar.applications import (
     company_tokens,
     domain_label,
     keep_appointment,
+    may_create,
     next_status,
     parse_appointment,
     same_company,
@@ -93,3 +94,23 @@ def test_several_applications_at_one_company() -> None:
     mail = {"company": "Telekom", "sender": "jobs@telekom.de"}
     assert assign(APPS, **mail, job_title="Praktikant Data Analytics (m/w/d)") == APPS[1]
     assert assign(APPS, **mail, job_title="") is None  # unclear: change nothing
+
+
+def test_may_create_only_for_a_new_company_and_a_forward_step() -> None:
+    new = {"sender": "jobs@neu-firma.de", "status": "eingangsbestaetigung"}
+    assert may_create(APPS, company="Neu Firma GmbH", **new)  # type: ignore[arg-type]
+    assert not may_create(APPS, company="", **new)  # type: ignore[arg-type]  # no company named
+    assert not may_create(APPS, company="GmbH", **new)  # type: ignore[arg-type]  # legal form only
+    assert not may_create(
+        APPS, company="Neu Firma GmbH", sender="jobs@neu-firma.de", status="absage"
+    )
+    assert not may_create(
+        APPS, company="Neu Firma GmbH", sender="jobs@neu-firma.de", status="sonstiges"
+    )
+    # A company with applications already (even an unclear one among several) is never doubled.
+    assert not may_create(
+        APPS, company="Telekom", sender="jobs@telekom.de", status="eingangsbestaetigung"
+    )
+    assert not may_create(
+        APPS, company="Irgendwas", sender="karriere@de.kranich.com", status="eingangsbestaetigung"
+    )

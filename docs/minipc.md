@@ -91,6 +91,20 @@ Finally remove the daily task on the development PC so mails are only processed 
 Unregister-ScheduledTask -TaskName "Praktikums-Radar Mail-Check"
 ```
 
+## Updates
+
+New code from the development PC, in `C:\radar` on the mini PC:
+
+```powershell
+git pull
+uv sync
+uv run python -m radar migrate
+Stop-ScheduledTask -TaskName "Praktikums-Radar Dashboard"
+Start-ScheduledTask -TaskName "Praktikums-Radar Dashboard"
+```
+
+The dashboard restarts with the new code; the daily mail task picks it up on its next run.
+
 ## Weekly
 
 While the Google OAuth app is in "Testing" status, the Gmail login expires after 7 days. Run

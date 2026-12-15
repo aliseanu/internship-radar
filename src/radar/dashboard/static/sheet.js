@@ -1,4 +1,5 @@
-// Small progressive enhancements: live search in the sheet, whole rows clickable.
+// Small progressive enhancements: live search in the sheet, whole rows clickable,
+// a confirmation before deleting.
 // The page works without JavaScript too (search then simply is not available).
 (() => {
   const q = document.getElementById("q");
@@ -26,6 +27,11 @@
     });
     tr.addEventListener("keydown", (e) => {
       if (e.key === "Enter") location.href = tr.dataset.href;
+    });
+  }
+  for (const form of document.querySelectorAll("form[data-confirm]")) {
+    form.addEventListener("submit", (e) => {
+      if (!confirm(form.dataset.confirm)) e.preventDefault();
     });
   }
 })();

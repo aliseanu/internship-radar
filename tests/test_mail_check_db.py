@@ -79,19 +79,23 @@ def test_daily_run_applies_the_status_rules(db_url: str) -> None:
                 mail("m1", 2, "karriere@beispiel.de"),  # receipt confirmation
                 mail("m2", 3, "newsletter@beispiel.de", "Neuigkeiten"),  # pre-filter
                 mail("m3", 4, "karriere@beispiel.de"),  # interview invitation with a date
-                mail("m4", 5, "jobs@unbekannt.de"),  # application nobody knows: unassigned
+                mail("m4", 5, "jobs@neu-firma.de"),  # acknowledgement, no application: created
                 mail("m5", 6, "karriere@beispiel.de"),  # late confirmation: never backwards
                 mail("m6", 7, "kranich@myworkday.com"),  # model fails twice
+                mail("m7", 8, "jobs@fremd.de"),  # rejection, no application: unassigned
+                mail("m8", 9, "talent@neu-firma.de"),  # goes to the application m4 created
             ]
         )
         model = FakeModel(
             [
                 answer("Beispiel AG", "eingangsbestaetigung"),
                 answer("Beispiel AG", "interview_einladung", "2027-01-20T14:00"),
-                answer("Unbekannt GmbH", "eingangsbestaetigung"),
+                answer("Neu Firma GmbH", "eingangsbestaetigung"),
                 answer("Beispiel AG", "eingangsbestaetigung"),
                 LLMError("broken"),
                 LLMError("broken"),
+                answer("Fremd AG", "absage"),
+                answer("Neu Firma", "interview_einladung", "2027-01-25"),
             ]
         )
         first = run(conn, source, model)
@@ -105,17 +109,35 @@ def test_daily_run_applies_the_status_rules(db_url: str) -> None:
         ).fetchall()
         run_status = conn.execute("SELECT status FROM runs WHERE command = 'mail'").fetchone()
         rows = {r.company_name: r for r in app_db.overview(conn)}
+        created = conn.execute(
+            "SELECT status, applied_on, sender_domain, created_by FROM applications "
+            "WHERE company_name = 'Neu Firma GmbH'"
+        ).fetchone()
+        created_events = conn.execute(
+            "SELECT e.status, e.source FROM application_events e JOIN applications a "
+            "ON a.id = e.application_id WHERE a.company_name = 'Neu Firma GmbH' ORDER BY e.id"
+        ).fetchall()
 
         # Second run: only the failed mail is looked at again.
         model.answers = [answer("Kranich", "sonstiges")]
         second = run(conn, source, model)
 
-    assert (first.found, first.skipped, first.classified, first.failed) == (6, 1, 4, 1)
-    assert (first.application_mails, first.unassigned) == (4, 1)
-    assert [(c.old, c.new) for c in first.changes] == [
-        ("beworben", "eingangsbestaetigung"),
-        ("eingangsbestaetigung", "interview_einladung"),
+    assert (first.found, first.skipped, first.classified, first.failed) == (8, 1, 6, 1)
+    assert (first.application_mails, first.unassigned, first.created) == (6, 1, 1)
+    assert [(c.company_name, c.old, c.new, c.created) for c in first.changes] == [
+        ("Beispiel AG", "beworben", "eingangsbestaetigung", False),
+        ("Beispiel AG", "eingangsbestaetigung", "interview_einladung", False),
+        ("Neu Firma GmbH", "beworben", "eingangsbestaetigung", True),
+        ("Neu Firma GmbH", "eingangsbestaetigung", "interview_einladung", False),
     ]
+    assert created is not None
+    assert (created[0], str(created[1]), created[2], created[3]) == (
+        "interview_einladung", "2027-01-05", "neu-firma.de", "mail"
+    )  # fmt: skip
+    assert created_events == [
+        ("beworben", "mail"), ("eingangsbestaetigung", "mail"), ("interview_einladung", "mail")
+    ]  # fmt: skip
+    assert "Fremd AG" not in rows
     assert beispiel is not None
     assert (beispiel[0], str(beispiel[1]), str(beispiel[2]), beispiel[3]) == (
         "interview_einladung",
@@ -124,10 +146,11 @@ def test_daily_run_applies_the_status_rules(db_url: str) -> None:
         "Interview",
     )
     assert [s[1] for s in stored] == [
-        "classified", "skipped", "classified", "classified", "classified", "failed"
+        "classified", "skipped", "classified", "classified", "classified", "failed",
+        "classified", "classified",
     ]  # fmt: skip
     assert all("@" not in s[3] for s in stored)  # only the domain is kept
     assert run_status == ("partial",)
     assert rows["Beispiel AG"].changed_recently and not rows["Muster GmbH"].changed_recently
-    assert (second.found, second.already_known, second.classified, second.failed) == (6, 5, 1, 0)
+    assert (second.found, second.already_known, second.classified, second.failed) == (8, 7, 1, 0)
     assert model.answers == []

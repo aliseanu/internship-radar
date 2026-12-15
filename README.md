@@ -188,7 +188,9 @@ recruiter's address.
 Status flow: `gefunden -> beworben -> eingangsbestaetigung / in_pruefung / rueckfrage ->
 interview_einladung -> zusage`, plus `absage` and `zurueckgezogen`, which end a process at any
 time. A status never moves backwards; when a mail cannot be assigned to exactly one application,
-nothing is changed.
+nothing is changed. An acknowledgement (or a later step such as an interview invitation) from a
+company you have no application at yet creates one, marked as created automatically; enter
+everything else in the dashboard ("+ Bewerbung").
 
 ```powershell
 uv run python -m radar applications import   # once: applications from the old tracker export
@@ -234,13 +236,16 @@ removes the limit, but Google then asks for a public home page and privacy polic
 uv run python -m radar dashboard          # http://127.0.0.1:8050, this PC only
 ```
 
-A read-only web page in the look of a dark spreadsheet: key figures, upcoming interviews and
-deadlines, all applications with coloured status cells (search, sorting, sheet tabs), a detail
-page with the status history and the assigned mails, application mails that could not be
-assigned, and a postings tab with the radar's matches (an application linked to a posting shows
-its status there). The database session is read-only. To open it from a phone in the home
-network set `DASHBOARD_HOST=0.0.0.0` and `DASHBOARD_PASSWORD`; without a password it refuses to
-listen on the network. Running everything on an always-on mini PC: [`docs/minipc.md`](docs/minipc.md).
+A web page in the look of a dark spreadsheet: key figures, upcoming interviews and deadlines,
+all applications with coloured status cells (search, sorting, sheet tabs), a detail page with
+the status history and the assigned mails, application mails that could not be assigned, and a
+postings tab with the radar's matches (an application linked to a posting shows its status
+there). "+ Bewerbung" enters an application by hand; the detail page changes the status or all
+fields, and deletes an application only if the mail run created it by mistake. Pages read
+through a read-only database session; only these forms write, protected by a form token and an
+origin check against cross-site requests. To open it from a phone in the home network set
+`DASHBOARD_HOST=0.0.0.0` and `DASHBOARD_PASSWORD`; without a password it refuses to listen on
+the network. Running everything on an always-on mini PC: [`docs/minipc.md`](docs/minipc.md).
 
 Demo with invented data (separate database, never the real one):
 `uv run python -m radar.dashboard.demo postgresql://radar:radar@127.0.0.1:5432/radar_demo`.

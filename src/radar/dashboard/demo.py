@@ -106,8 +106,8 @@ def seed(conn: Conn) -> None:
                 """
                 INSERT INTO applications (company_name, title, location, status, applied_on,
                     deadline, channel, sender_domain, link, note, appointment_date,
-                    appointment_time, appointment_kind)
-                VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s) RETURNING id
+                    appointment_time, appointment_kind, created_by)
+                VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s) RETURNING id
                 """,
                 (
                     company,
@@ -123,6 +123,7 @@ def seed(conn: Conn) -> None:
                     TODAY + timedelta(days=appt) if appt else None,
                     time(14, 0) if appt else None,
                     kind,
+                    "mail" if company.startswith("Lindenhof") else "manual",  # one automatic
                 ),
             ).fetchone()
             assert row is not None  # noqa: S101 - RETURNING always yields a row

@@ -6,6 +6,14 @@ tagged in git (`m1`, `m2`, ...).
 
 ## [Unreleased]
 
+### Added
+- Dashboard forms: enter an application ("+ Bewerbung"), edit all fields, change the status
+  with a note; delete only applications the mail run created by mistake. Form token and origin
+  check against cross-site requests; pages keep their read-only session.
+- The daily mail run creates an application when an acknowledgement (or a later step) arrives
+  from a company without one; marked "auto" in the dashboard (migration
+  `0005_application_origin.sql`, column `created_by`).
+
 ## [m5] – 2026-12-15 – Application tracker and dashboard
 
 ### Added
