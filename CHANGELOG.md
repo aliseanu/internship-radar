@@ -6,6 +6,8 @@ tagged in git (`m1`, `m2`, ...).
 
 ## [Unreleased]
 
+## [m5] – 2026-12-15 – Application tracker and dashboard
+
 ### Added
 - Application tracker: tables for applications, status history and processed mails
   (migration `0004_applications.sql`); `radar applications import | list`.

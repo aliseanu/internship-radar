@@ -6,7 +6,7 @@ structured requirements with an LLM, and matches every posting against a candida
 an explainable rating. The data is exposed to AI agents through an MCP server and to humans
 through a Streamlit dashboard.
 
-> **Status:** work in progress (M5 of 8). This README only describes what is already implemented;
+> **Status:** work in progress (M6 of 8). This README only describes what is already implemented;
 > see the roadmap below and [`CHANGELOG.md`](CHANGELOG.md) for details per milestone.
 
 ## Roadmap
@@ -17,8 +17,8 @@ through a Streamlit dashboard.
 | M2 | Source adapters (Greenhouse, Eightfold, Workday), history tracking, run log | ✅ done (`m2`) |
 | M3 | LLM enrichment with structured output, skill normalisation, evaluation set | ✅ done (`m3`) |
 | M4 | Explainable profile matching | ✅ done (`m4`) |
-| M5 | Application tracker: Gmail (read-only) + local model | ⏳ in progress |
-| M6 | Dashboard (local web app) | planned |
+| M5 | Application tracker (Gmail read-only + local model) and dashboard | ✅ done (`m5`) |
+| M6 | Public demo dashboard and radar views | ⏳ next |
 | M7 | MCP server for agents | planned |
 | M8 | Daily automation, documentation | planned |
 
