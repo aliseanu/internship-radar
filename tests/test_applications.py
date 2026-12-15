@@ -68,7 +68,9 @@ def test_company_names() -> None:
     assert company_tokens("Müller & Söhne AG") == ("muller", "sohne")
     assert same_company("Telekom", "Deutsche Telekom AG")
     assert not same_company("Deutsche Bank", "Deutsche Telekom")
-    assert domain_label("de.kranich.com") == "kranich" and domain_label("example.co.uk") == "example"
+    assert (
+        domain_label("de.kranich.com") == "kranich" and domain_label("example.co.uk") == "example"
+    )
 
 
 APPS = [
