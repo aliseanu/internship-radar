@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% set page = "apps" %}
+{% block title %}Bewerbungen{% endblock %}
+{% block heading %}Bewerbungen{% endblock %}
+{% block sub %}
+  Stand {{ today | d(true) }}
+  {% if new_count %} · <span class="new">{{ new_count }} neu seit gestern</span>{% endif %}
+  · nur lesend, Status kommt aus dem täglichen Mail-Check
+{% endblock %}
+{% block content %}
+<div class="figs">
+  {% for name, value in figures %}
+  <div class="fig"><span>{{ name }}</span><b>{{ value }}</b></div>
+  {% endfor %}
+</div>
+
+<section class="panel" aria-labelledby="nextH">
+  <h2 id="nextH">Als Nächstes</h2>
+  {% if upcoming %}
+  <ul>
+    {% for a in upcoming %}
+    {% set d = a.next_date(today) %}
+    {% set days = (d - today).days %}
+    <li><a class="row" href="/bewerbung/{{ a.id }}">
+      <span class="when {% if days <= 3 %}soon{% endif %}">{{ d | d(true) }}{% if a.appointment_time and d == a.appointment_date %} {{ a.appointment_time.strftime("%H:%M") }}{% endif %}</span>
+      <span>{% if d == a.appointment_date %}{{ a.appointment_kind or "Termin" }}{% else %}Frist{% endif %}</span>
+      <span><b>{{ a.company }}</b>{% if a.title %} · {{ a.title }}{% endif %}</span>
+    </a></li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="none">Keine anstehenden Termine oder Fristen.</p>
+  {% endif %}
+</section>
+
+<form class="fbar" method="get" action="/">
+  <span>fx</span>
+  <input id="q" type="search" placeholder="Suchen: Firma, Stelle, Ort, Notiz" aria-label="Suchen" hidden>
+  <input type="hidden" name="tab" value="{{ tab }}">
+  <select id="sort" name="sort" aria-label="Sortieren">
+    {% for key, name in sorts.items() %}
+    <option value="{{ key }}" {% if key == sort %}selected{% endif %}>Sortieren: {{ name }}</option>
+    {% endfor %}
+  </select>
+  <noscript><button type="submit">OK</button></noscript>
+</form>
+
+<div class="sheet">
+  <div class="scroll">
+    <table>
+      <thead>
+        <tr class="let"><th class="rn"></th>{% for c in "ABCDEFGHIJ" %}<th>{{ c }}</th>{% endfor %}</tr>
+        <tr class="nam"><th class="rn">1</th><th>Firma</th><th>Stelle</th><th>Ort</th><th>Status</th><th>Nächster Termin / Frist</th><th>Beworben</th><th>Letzte Bewegung</th><th>Tage</th><th>Über</th><th>Link / Notiz</th></tr>
+      </thead>
+      <tbody>
+        {% for a in rows %}
+        {% set d = a.next_date(today) %}
+        <tr class="{% if a.changed_recently %}new{% endif %}" tabindex="0" data-href="/bewerbung/{{ a.id }}"
+            data-text="{{ (a.company ~ ' ' ~ a.title ~ ' ' ~ a.location ~ ' ' ~ a.note ~ ' ' ~ label[a.status]) | lower }}">
+          <td class="rn">{{ loop.index + 1 }}</td>
+          <td class="co">{{ a.company }}{% if a.changed_recently %}<span class="badge">NEU</span>{% endif %}</td>
+          <td class="ro" title="{{ a.title }}">{{ a.title }}</td>
+          <td>{{ a.location }}</td>
+          <td class="st" style="background:{{ color[a.status] }}">{{ label[a.status] }}</td>
+          <td class="tm">{% if d %}<span class="{% if (d - today).days <= 3 %}soon{% endif %}">{{ d | d(true) }}{% if a.appointment_time and d == a.appointment_date %} {{ a.appointment_time.strftime("%H:%M") }}{% endif %}</span>{% if d == a.appointment_date and a.appointment_kind %} · {{ a.appointment_kind }}{% elif d != a.appointment_date %} · Frist{% endif %}{% endif %}</td>
+          <td class="num">{{ a.applied_on | d }}</td>
+          <td class="num">{{ a.last_move | d }}</td>
+          <td class="num r">{% if a.last_move %}{% set age = (today - a.last_move).days %}<span class="{% if a.is_open and age > 21 %}late{% endif %}">{{ age }}</span>{% endif %}</td>
+          <td>{{ a.channel }}</td>
+          <td class="nt">{% if a.link %}<a href="{{ a.link }}" target="_blank" rel="noopener noreferrer">Anzeige</a>{% if a.note %} · {% endif %}{% endif %}{{ a.note }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% if not rows %}
+    <div class="empty"><b>Keine Einträge</b>In diesem Blatt gibt es noch nichts.</div>
+    {% endif %}
+    <div class="empty" id="nohit" hidden><b>Keine Treffer</b>Suchbegriff ändern.</div>
+  </div>
+  <div class="tabs" role="toolbar" aria-label="Blätter">
+    {% for key, name in tabs.items() %}
+    <a href="/?tab={{ key }}&amp;sort={{ sort }}" {% if key == tab %}aria-current="page"{% endif %}>{{ name }}<span class="n">{{ tab_counts[key] }}</span></a>
+    {% endfor %}
+  </div>
+</div>
+
+{% if unassigned %}
+<section class="panel mails" aria-labelledby="unH" style="margin-top:12px">
+  <h2 id="unH">Bewerbungsmails ohne Zuordnung ({{ unassigned | length }})</h2>
+  <ul>
+    {% for m in unassigned %}
+    <li>
+      <span class="num">{{ m.received_at | d }}</span>
+      <span>{{ m.company or m.sender_domain }}</span>
+      <span title="{{ m.subject }}">{{ m.subject }}</span>
+      <span class="note" title="{{ m.reason or '' }}">{% if m.status %}{{ m.status }}: {% endif %}{{ m.reason or "" }}</span>
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+<p class="note">Das Modell hat diese Mails als Bewerbungsmails erkannt, konnte sie aber keiner Bewerbung eindeutig zuordnen. Deshalb hat sich nichts geändert.</p>
+{% endif %}
+{% endblock %}

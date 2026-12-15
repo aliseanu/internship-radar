@@ -354,3 +354,40 @@ def sources_check_cmd() -> None:
                 verdict = f"check failed ({type(exc).__name__})"
             state = "active" if company.active else "inactive"
             typer.echo(f"{company.slug:12} {state:8} robots.txt: {verdict:30} {url}")
+
+
+LOOPBACK = {"127.0.0.1", "localhost", "::1"}
+
+
+@app.command("dashboard")
+def dashboard_cmd(
+    host: str | None = typer.Option(None, "--host", help="Default: DASHBOARD_HOST (127.0.0.1)."),
+    port: int | None = typer.Option(None, "--port", help="Default: DASHBOARD_PORT (8050)."),
+) -> None:
+    """Read-only web dashboard: applications and matching postings.
+
+    `--host 0.0.0.0` makes it reachable in the home network; that requires DASHBOARD_PASSWORD
+    in .env, because the page shows private application data.
+    """
+    import uvicorn
+
+    from radar.dashboard.app import create_app
+
+    settings = get_settings()
+    host = host or settings.dashboard_host
+    port = port or settings.dashboard_port
+    password = (
+        settings.dashboard_password.get_secret_value() if settings.dashboard_password else None
+    )
+    if host not in LOOPBACK and not password:
+        typer.secho(
+            f"Refusing to listen on {host} without DASHBOARD_PASSWORD in .env: the dashboard shows "
+            "private data. Set a password or use --host 127.0.0.1.",
+            fg=typer.colors.RED,
+            err=True,
+        )
+        raise typer.Exit(code=2)
+    web = create_app(settings.database_url, password=password, profile=settings.dashboard_profile)
+    where = "this PC only" if host in LOOPBACK else "the home network (password protected)"
+    typer.echo(f"Dashboard on http://{host}:{port} ({where}). Stop with Ctrl+C.")
+    uvicorn.run(web, host=host, port=port, log_level="warning")

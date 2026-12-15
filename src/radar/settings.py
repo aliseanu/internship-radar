@@ -4,7 +4,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Literal
 
-from pydantic import Field
+from pydantic import Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
@@ -61,6 +61,15 @@ class Settings(BaseSettings):
     mail_first_run_days: int = Field(default=90, ge=1)
     gmail_credentials_file: Path = PROJECT_ROOT / "secrets" / "credentials.json"
     gmail_token_file: Path = PROJECT_ROOT / "secrets" / "token.json"
+
+    # Dashboard (read-only web page). Reachable only from this PC unless DASHBOARD_HOST is
+    # 0.0.0.0, which requires a password: the page shows private application data.
+    dashboard_host: str = "127.0.0.1"
+    dashboard_port: int = Field(default=8050, ge=1, le=65535)
+    dashboard_password: SecretStr | None = None
+    dashboard_profile: str | None = Field(
+        default=None, description="Profile id for the postings tab; default: latest matched."
+    )
 
     log_level: str = "INFO"
 

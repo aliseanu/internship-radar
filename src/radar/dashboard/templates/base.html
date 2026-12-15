@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>{% block title %}Praktikums-Radar{% endblock %}</title>
+<link rel="stylesheet" href="{{ url_for('static', path='style.css') }}">
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div>
+    <h1>{% block heading %}{% endblock %}</h1>
+    <p class="sub">{% block sub %}{% endblock %}</p>
+  </div>
+  <nav aria-label="Bereiche">
+    <a href="/" {% if page == "apps" %}aria-current="page"{% endif %}>Bewerbungen</a>
+    <a href="/stellen" {% if page == "jobs" %}aria-current="page"{% endif %}>Stellen</a>
+  </nav>
+</header>
+{% block content %}{% endblock %}
+<footer>
+  {% set names = {"mail": "Mail-Check", "fetch": "Stellen abrufen", "enrich": "Anreichern", "match": "Abgleich"} %}
+  {% for cmd, name in names.items() %}
+    {% set r = runs.get(cmd) %}
+    <span>{{ name }}: {% if r %}<span class="{{ r.status }}">{{ r.started_at.astimezone().strftime("%d.%m. %H:%M") }} ({{ r.status }})</span>{% else %}noch nie{% endif %}</span>
+  {% endfor %}
+</footer>
+</div>
+<script src="{{ url_for('static', path='sheet.js') }}"></script>
+</body>
+</html>

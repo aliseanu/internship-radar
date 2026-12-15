@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% set page = "jobs" %}
+{% block title %}Stellen{% endblock %}
+{% block heading %}Stellen{% endblock %}
+{% block sub %}
+  {% if profile_id %}Abgleich mit Profil <b>{{ profile_id }}</b> · offene Anzeigen{% else %}Noch kein Abgleich: <code>radar match</code> ausführen{% endif %}
+{% endblock %}
+{% block content %}
+<div class="figs">
+  <div class="fig"><span>Abgeglichen</span><b>{{ total }}</b></div>
+  <div class="fig"><span>Passen zu Wünschen</span><b>{{ fitting }}</b></div>
+  <div class="fig"><span>Davon stark</span><b>{{ strong }}</b></div>
+</div>
+
+<div class="fbar">
+  <span>fx</span>
+  <input id="q" type="search" placeholder="Suchen: Firma, Stelle, Ort, Skill" aria-label="Suchen" hidden>
+</div>
+
+<div class="sheet">
+  <div class="scroll">
+    <table>
+      <thead>
+        <tr class="let"><th class="rn"></th>{% for c in "ABCDEFGHI" %}<th>{{ c }}</th>{% endfor %}</tr>
+        <tr class="nam"><th class="rn">1</th><th>Passung</th><th>Skills</th><th>Firma</th><th>Stelle</th><th>Ort</th><th>Gesehen</th><th>Fehlt</th><th>Wünsche verletzt</th><th>Bewerbung</th></tr>
+      </thead>
+      <tbody>
+        {% set rating_color = {"strong": "#15803d", "partial": "#854d0e", "weak": "#3a3a3a"} %}
+        {% set rating_name = {"strong": "stark", "partial": "teilweise", "weak": "schwach"} %}
+        {% for p in rows %}
+        <tr tabindex="0" data-href="{{ p.url }}"
+            data-text="{{ (p.company ~ ' ' ~ p.title ~ ' ' ~ p.places ~ ' ' ~ p.missing_must | join(' ')) | lower }}">
+          <td class="rn">{{ loop.index + 1 }}</td>
+          <td class="st" style="background:{{ rating_color[p.rating] if p.fits_wishes else '#27272a' }}">{{ rating_name[p.rating] }}</td>
+          <td class="num r">{{ (p.score * 100) | round | int }} %</td>
+          <td class="co">{{ p.company }}</td>
+          <td class="ro" title="{{ p.title }}"><a href="{{ p.url }}" target="_blank" rel="noopener noreferrer">{{ p.title }}</a></td>
+          <td class="tm" title="{{ p.places }}">{{ p.places }}</td>
+          <td class="num">{{ p.first_seen | d }}</td>
+          <td class="nt" title="{{ p.missing_must | join(', ') }}">{{ p.missing_must | join(", ") }}</td>
+          <td class="nt" title="{{ p.wish_violations | join(', ') }}">{{ p.wish_violations | join(", ") }}</td>
+          <td>{% if p.application_status %}<span class="chip" style="background:{{ color[p.application_status] }}">{{ label[p.application_status] }}</span>{% endif %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% if not rows %}
+    <div class="empty"><b>Keine Stellen</b>{% if profile_id %}Mit „Alle“ siehst du auch Stellen, die einen Wunsch verletzen.{% else %}Zuerst <code>radar match</code> ausführen.{% endif %}</div>
+    {% endif %}
+    <div class="empty" id="nohit" hidden><b>Keine Treffer</b>Suchbegriff ändern.</div>
+  </div>
+  <div class="tabs" role="toolbar" aria-label="Blätter">
+    <a href="/stellen" {% if not all %}aria-current="page"{% endif %}>Passend<span class="n">{{ fitting }}</span></a>
+    <a href="/stellen?alle=true" {% if all %}aria-current="page"{% endif %}>Alle<span class="n">{{ total }}</span></a>
+  </div>
+</div>
+{% endblock %}
