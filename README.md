@@ -228,6 +228,23 @@ with `Start-ScheduledTask "Praktikums-Radar Mail-Check"`. While the Google OAuth
 run stops with that hint when the login has expired). Publishing the app ("In production")
 removes the limit, but Google then asks for a public home page and privacy policy.
 
+## Dashboard
+
+```powershell
+uv run python -m radar dashboard          # http://127.0.0.1:8050, this PC only
+```
+
+A read-only web page in the look of a dark spreadsheet: key figures, upcoming interviews and
+deadlines, all applications with coloured status cells (search, sorting, sheet tabs), a detail
+page with the status history and the assigned mails, application mails that could not be
+assigned, and a postings tab with the radar's matches (an application linked to a posting shows
+its status there). The database session is read-only. To open it from a phone in the home
+network set `DASHBOARD_HOST=0.0.0.0` and `DASHBOARD_PASSWORD`; without a password it refuses to
+listen on the network. Running everything on an always-on mini PC: [`docs/minipc.md`](docs/minipc.md).
+
+Demo with invented data (separate database, never the real one):
+`uv run python -m radar.dashboard.demo postgresql://radar:radar@127.0.0.1:5432/radar_demo`.
+
 ## Sources
 
 | Type | Companies | How |

@@ -17,7 +17,14 @@ tagged in git (`m1`, `m2`, ...).
   unless explicitly allowed. Ollama options `think`, `num_ctx`, `num_predict`, own timeout.
 - Daily mail run `radar mail check`: only mails since the last run, status rules and
   appointments applied, changes and an overview with `NEU` markers;
-  `scripts/daily-mail-check.ps1` for Windows Task Scheduler.
+  `scripts/daily-mail-check.ps1` and `scripts/register-mail-task.ps1` for Windows Task
+  Scheduler.
+- Read-only dashboard `radar dashboard` (FastAPI + Jinja2) in the look of the earlier artifact:
+  key figures, upcoming appointments, application sheet with status colours, search and sheet
+  tabs, detail page with history and assigned mails, unassigned application mails, postings tab
+  with the radar matches. Home network only with `DASHBOARD_PASSWORD`.
+- Mini PC setup: `scripts/export-database.ps1`, `scripts/minipc/setup-database.ps1`,
+  `scripts/minipc/register-dashboard-task.ps1`, guide `docs/minipc.md`.
 
 ### Fixed
 - Pre-filter: an application word in the subject now beats the sender rules (one company sends

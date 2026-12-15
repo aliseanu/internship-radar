@@ -162,3 +162,31 @@ rule-based pre-filter for job alerts and newsletters (saves model time and false
 OAuth scope `gmail.readonly` only; a token with other scopes is refused; the reader class has
 no method that could change the mailbox. The daily run never opens a browser: the one-time
 login (`radar mail login`) creates `secrets/token.json`, which can be copied to the worker.
+
+## D24 – Dashboard: server-rendered HTML instead of Streamlit
+
+The plan had Streamlit for a public demo of the radar. The private dashboard has other needs:
+the exact look of the earlier artifact (a dark spreadsheet), use on the phone in the home
+network and no external requests. FastAPI renders Jinja2 templates; a few lines of JavaScript
+add live search. Streamlit was rejected for this page because its widgets cannot reproduce the
+dense table layout and every interaction reruns the whole script. Read-only by construction:
+the database session is opened with `default_transaction_read_only=on`, so a bug in a page
+cannot change data (a test checks that a write fails).
+
+## D25 – Home network only with a password
+
+`radar dashboard` listens on 127.0.0.1 by default. Listening on the network (`0.0.0.0`) is
+refused unless `DASHBOARD_PASSWORD` is set (HTTP Basic auth, constant-time comparison). The
+firewall rule created by the setup script allows the port for the local subnet on private
+networks only. Basic auth without TLS is acceptable inside a home network; outside of it the
+dashboard should not be reachable at all.
+
+## D26 – Mini PC as the single worker; database on localhost
+
+Database, daily mail run, local model and dashboard all run on the always-on mini PC.
+PostgreSQL is installed natively (no Docker on that machine) and only listens on localhost:
+nothing that uses it runs elsewhere, so the database is never exposed to the network. Moving
+the data is a `pg_dump -Fc` / `pg_restore` pair, tested by restoring into a fresh database and
+comparing row counts. Mails are processed in one place only; the task on the development PC is
+removed after the move.
+
