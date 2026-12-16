@@ -13,6 +13,9 @@ tagged in git (`m1`, `m2`, ...).
 - The daily mail run creates an application when an acknowledgement (or a later step) arrives
   from a company without one; marked "auto" in the dashboard (migration
   `0005_application_origin.sql`, column `created_by`).
+- README: new introduction (radar and tracker), highlights, current architecture and
+  screenshots of invented demo data (`docs/images/`); demo data now has 56 applications and
+  60 rated postings.
 
 ## [m5] – 2026-12-15 – Application tracker and dashboard
 

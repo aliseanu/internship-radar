@@ -1,13 +1,47 @@
 # Praktikums-Radar
 
-A data pipeline that collects internship, working-student and entry-level postings from the
-public career APIs of tech companies, stores them with full history in PostgreSQL, extracts
-structured requirements with an LLM, and matches every posting against a candidate profile with
-an explainable rating. The data is exposed to AI agents through an MCP server and to humans
-through a Streamlit dashboard.
+A personal job-search system for internships and working-student roles, in two parts:
 
-> **Status:** work in progress (M6 of 8). This README only describes what is already implemented;
-> see the roadmap below and [`CHANGELOG.md`](CHANGELOG.md) for details per milestone.
+1. **Radar:** collects postings from the public career APIs of tech companies, stores them with
+   full history in PostgreSQL, extracts structured requirements with an LLM and rates every
+   posting against a candidate profile with an explainable, rule-based match.
+2. **Application tracker:** reads application mails from Gmail (read-only), classifies them with
+   a **local** language model and keeps the status of every application up to date: received,
+   interview, offer, rejection. Mail text never leaves the home network.
+
+Both share one database and a dashboard that runs on an always-on mini PC in the home network.
+
+> **Status:** in daily use; work in progress (M6 of 8). This README only describes what is
+> implemented; see the roadmap and [`CHANGELOG.md`](CHANGELOG.md) for details per milestone.
+> All screenshots show **invented demo data**.
+
+![Applications sheet with key figures, upcoming interviews and coloured status cells](docs/images/applications.png)
+
+<table>
+<tr>
+<td width="55%"><img src="docs/images/postings.png" alt="Postings rated against the profile: fit, missing skills, violated wishes, application status"></td>
+<td width="45%"><img src="docs/images/application-detail.png" alt="Detail of one application: status, appointment, history and assigned mails"></td>
+</tr>
+<tr>
+<td>Postings rated against the profile: missing must-have skills and violated wishes are named.</td>
+<td>One application: status change, history (mail / by hand) and the mails the model assigned.</td>
+</tr>
+</table>
+
+## Highlights
+
+* **Privacy by design:** mails are classified by a local model (Ollama); the code refuses a
+  cloud model for mails. The database stores subject, sender domain and the model's answer,
+  never the mail body. Gmail access is read-only by scope and by code (GET requests only).
+* **Explainable matching** instead of a black box: every rating can be recomputed by hand
+  ("4 of 5 required skills, missing: Kubernetes"); the private profile is never sent to an LLM.
+* **Measured, not assumed:** an evaluation set for the LLM extraction and a reference test for
+  the mail classifier against applications with a known status.
+* **Robust daily runs:** idempotent (a second run changes nothing), every mail committed on its
+  own, failed mails retried, history of every posting kept.
+* **Engineering basics:** hand-written SQL with versioned migrations, typed Python (mypy strict),
+  220+ tests against a real PostgreSQL, CI on every push, decisions documented in
+  [`docs/decisions.md`](docs/decisions.md).
 
 ## Roadmap
 
@@ -18,27 +52,37 @@ through a Streamlit dashboard.
 | M3 | LLM enrichment with structured output, skill normalisation, evaluation set | ✅ done (`m3`) |
 | M4 | Explainable profile matching | ✅ done (`m4`) |
 | M5 | Application tracker (Gmail read-only + local model) and dashboard | ✅ done (`m5`) |
-| M6 | Public demo dashboard and radar views | ⏳ next |
+| M6 | More sources, postings view linked to the tracker | ⏳ next |
 | M7 | MCP server for agents | planned |
-| M8 | Daily automation, documentation | planned |
+| M8 | Daily automation of the radar, documentation | planned |
 
 ## Why
 
 Internship postings of large tech companies are spread over dozens of career sites. Deadlines
 are rarely stated, postings disappear without notice, and the skills that are really in demand
-only become visible after reading every posting by hand.
+only become visible after reading every posting by hand. Once applications are sent, their
+status is scattered over many mails from different applicant tracking systems.
 
-## Architecture (planned)
+## Architecture
 
 ```mermaid
 flowchart LR
     S[Public career APIs<br/>Greenhouse, Eightfold, Workday] --> F[fetch]
     F --> DB[(PostgreSQL)]
-    DB --> E[enrich<br/>LLM extraction] --> DB
-    DB --> M[match<br/>rule-based profile match] --> DB
-    DB --> D[Streamlit dashboard]
-    DB --> MCP[MCP server] --> A[AI agents]
+    DB --> E[enrich<br/>Gemini, public postings only] --> DB
+    DB --> M[match<br/>rules + private profile] --> DB
+    G[Gmail<br/>read-only] --> C[mail check<br/>pre-filter + local model] --> DB
+    DB --> D[Dashboard<br/>FastAPI + Jinja2]
+    subgraph Mini PC in the home network
+        C
+        O[Ollama] --- C
+        DB
+        D
+    end
 ```
+
+Public data (postings) may go to a cloud LLM; private data (profile, mails) stays local. See
+[`docs/minipc.md`](docs/minipc.md) for running everything on a mini PC.
 
 ## Quick start (local)
 
