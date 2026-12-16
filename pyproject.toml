@@ -1,7 +1,7 @@
 [project]
 name = "internship-radar"
 version = "0.1.0"
-description = "Collects tech internship postings from public career APIs, enriches them with an LLM and matches them against a candidate profile."
+description = "Job radar and application tracker: collects tech internship postings, enriches and matches them, tracks applications from Gmail with a local LLM and serves the postings to AI agents over MCP."
 readme = "README.md"
 requires-python = ">=3.12,<3.13"
 license = { text = "MIT" }
