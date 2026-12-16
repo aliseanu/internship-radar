@@ -9,7 +9,7 @@ Every source is checked **before** it is added. A source is only used if
 
 Rules that apply to all sources: at most one successful run per 20 hours (enforced in code),
 a pause of at least 2 s between requests to the same host, an honest User-Agent
-(`PraktikumsRadar/0.1 (+https://github.com/aliseanu)`), only posting data is stored (no recruiter
+(`InternshipRadar/0.1 (+https://github.com/aliseanu)`), only posting data is stored (no recruiter
 names, no employee widgets), and full posting texts are not republished. If a source blocks us
 (401/403/CAPTCHA), it is skipped and the run log records why; there is no retry and no workaround.
 

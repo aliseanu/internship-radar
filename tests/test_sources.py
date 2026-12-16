@@ -26,7 +26,7 @@ def company(source: dict[str, Any]) -> CompanyConfig:
 
 @pytest.fixture
 def client() -> PoliteClient:
-    return PoliteClient("PraktikumsRadar/test", delay_seconds=0.5, sleep=lambda _: None)
+    return PoliteClient("InternshipRadar/test", delay_seconds=0.5, sleep=lambda _: None)
 
 
 def test_greenhouse(client: PoliteClient, respx_mock: MockRouter) -> None:

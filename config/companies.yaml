@@ -1,4 +1,4 @@
-# Companies watched by Praktikums-Radar.
+# Companies watched by Internship Radar.
 #
 # Add a company without code changes: pick its source type, fill in `source`, run
 # `python -m radar sources check` and document the robots.txt / terms check in docs/sources.md.

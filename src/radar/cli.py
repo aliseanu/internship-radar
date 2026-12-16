@@ -30,7 +30,7 @@ from radar.skills import load_taxonomy
 from radar.text import html_to_text
 
 app = typer.Typer(
-    help="Praktikums-Radar: collect, enrich and match tech internship postings.",
+    help="Internship Radar: collect, enrich and match postings; track your applications.",
     no_args_is_help=True,
 )
 sources_app = typer.Typer(help="Inspect the configured sources.", no_args_is_help=True)

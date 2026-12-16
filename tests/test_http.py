@@ -4,7 +4,7 @@ import respx
 
 from radar.http import PoliteClient, RobotsDisallowedError, SourceBlockedError, TemporaryHTTPError
 
-UA = "PraktikumsRadar/0.1 (+https://example.org)"
+UA = "InternshipRadar/0.1 (+https://example.org)"
 
 
 class FakeTime:

@@ -77,7 +77,7 @@ class PoliteClient:
         self._clock = clock
         self._last_request_at: dict[str, float] = {}
         self._robots: dict[str, RobotsTxt] = {}
-        # Product token matched against robots.txt user-agent groups, e.g. "praktikumsradar".
+        # Product token matched against robots.txt user-agent groups, e.g. "internshipradar".
         self.product_token = user_agent.split("/", 1)[0]
         self.request_count = 0
         self._send_with_retry = retry(

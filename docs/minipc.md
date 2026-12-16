@@ -35,7 +35,7 @@ The repository is private: log in to GitHub once (`winget install GitHub.cli`, t
 `gh auth login`), then
 
 ```powershell
-gh repo clone aliseanu/praktikums-radar C:\radar
+gh repo clone aliseanu/internship-radar C:\radar
 cd C:\radar
 uv sync
 ```

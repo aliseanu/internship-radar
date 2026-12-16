@@ -1,4 +1,4 @@
-# Praktikums-Radar
+# Internship Radar
 
 A personal job-search system for internships and working-student roles, in two parts:
 

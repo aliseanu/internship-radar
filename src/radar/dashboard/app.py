@@ -106,12 +106,12 @@ def _form_values(a: q.Application) -> dict[str, str]:
 def create_app(
     database_url: str, *, password: str | None = None, profile: str | None = None
 ) -> FastAPI:
-    app = FastAPI(title="Praktikums-Radar", docs_url=None, redoc_url=None, openapi_url=None)
+    app = FastAPI(title="Internship Radar", docs_url=None, redoc_url=None, openapi_url=None)
     templates = Jinja2Templates(directory=HERE / "templates")
     templates.env.filters["d"] = _fmt_date
     templates.env.globals.update(label=q.STATUS_LABEL, color=q.STATUS_COLOR)
     app.mount("/static", StaticFiles(directory=HERE / "static"), name="static")
-    basic = HTTPBasic(auto_error=False, realm="Praktikums-Radar")
+    basic = HTTPBasic(auto_error=False, realm="Internship Radar")
 
     def check_password(
         credentials: Annotated[HTTPBasicCredentials | None, Depends(basic)],
@@ -122,7 +122,7 @@ def create_app(
         if not secrets.compare_digest(given, password.encode()):
             raise HTTPException(
                 status.HTTP_401_UNAUTHORIZED,
-                headers={"WWW-Authenticate": 'Basic realm="Praktikums-Radar"'},
+                headers={"WWW-Authenticate": 'Basic realm="Internship Radar"'},
             )
 
     def connection() -> Iterator[psycopg.Connection[tuple[Any, ...]]]:

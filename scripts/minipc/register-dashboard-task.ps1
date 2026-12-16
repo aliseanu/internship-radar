@@ -20,7 +20,7 @@ $trigger = New-ScheduledTaskTrigger -AtLogOn -User $env:USERNAME
 $settings = New-ScheduledTaskSettingsSet -ExecutionTimeLimit ([TimeSpan]::Zero) `
     -RestartCount 3 -RestartInterval (New-TimeSpan -Minutes 1) -MultipleInstances IgnoreNew
 Register-ScheduledTask -TaskName $name -Action $action -Trigger $trigger -Settings $settings `
-    -Description "Read-only dashboard of the Praktikums-Radar (home network, password protected)." `
+    -Description "Read-only dashboard of Internship Radar (home network, password protected)." `
     -Force | Out-Null
 
 $rule = "Praktikums-Radar Dashboard ($Port)"

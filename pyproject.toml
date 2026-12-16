@@ -1,5 +1,5 @@
 [project]
-name = "praktikums-radar"
+name = "internship-radar"
 version = "0.1.0"
 description = "Collects tech internship postings from public career APIs, enriches them with an LLM and matches them against a candidate profile."
 readme = "README.md"
