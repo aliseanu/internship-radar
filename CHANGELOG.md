@@ -6,7 +6,13 @@ tagged in git (`m1`, `m2`, ...).
 
 ## [Unreleased]
 
+## [m6] – 2026-12-16 – MCP server for AI agents
+
 ### Added
+- MCP server (`radar mcp`, stdio) with read-only tools `search_jobs`, `get_job`,
+  `new_jobs_since`, `skill_trends`, `list_companies` over public posting data.
+- Migration `0006_agent_views.sql`: schema `agent` with views of postings and descriptions,
+  role `radar_agent` that can read only these views; tests that private tables are refused.
 - Dashboard forms: enter an application ("+ Bewerbung"), edit all fields, change the status
   with a note; delete only applications the mail run created by mistake. Form token and origin
   check against cross-site requests; pages keep their read-only session.
@@ -16,6 +22,9 @@ tagged in git (`m1`, `m2`, ...).
 - README: new introduction (radar and tracker), highlights, current architecture and
   screenshots of invented demo data (`docs/images/`); demo data now has 56 applications and
   60 rated postings.
+
+### Changed
+- Project renamed to Internship Radar; milestones swapped (M6 MCP server, M7 more sources).
 
 ## [m5] – 2026-12-15 – Application tracker and dashboard
 

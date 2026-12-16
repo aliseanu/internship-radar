@@ -214,3 +214,26 @@ Origin/Referer is another host is refused. Links must start with http(s):// so a
 cannot run script. Forms are parsed with the standard library (`parse_qs`) instead of adding
 `python-multipart`, since no file is ever uploaded.
 
+## D28 – MCP server: public posting data only, under its own database role
+
+AI agents get access through an MCP server (official Python SDK, stdio transport, started by
+the agent on the same machine). Everything a tool returns is sent to the agent's cloud model,
+so the line from D21 applies: postings are public and may go there; applications, mails and
+the profile may not. The tools therefore only cover postings, companies and skill counts.
+
+The line is enforced by the database, not only by the code: the migration creates views in a
+schema `agent` and a role `radar_agent` that may read these views and nothing else. The server
+connects, switches to that role (`SET ROLE`) in a read-only session with a five-second
+statement timeout, and runs fixed, parameterised queries; the agent can only pass typed values
+(a skill name, a number of days), never SQL. A test runs queries against the private tables
+under that role and expects the database to refuse them.
+
+Known limit: `SET ROLE` can be undone with `RESET ROLE` by whoever can send arbitrary SQL on
+the connection. The tools cannot, so this is not reachable from the agent. A dedicated login
+role with its own password would close it entirely, at the cost of a second credential to
+manage; worth doing once the server is reachable over a network.
+
+Alternatives: a tool that runs agent-written SQL (flexible, but a read-only role would then be
+the only barrier, and a cloud model would see the schema of the private tables); exposing the
+dashboard to the agent (mixes private data in). The milestones were swapped (MCP before more
+sources) because agent access was more useful for the applications than more companies.

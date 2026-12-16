@@ -11,8 +11,9 @@ A personal job-search system for internships and working-student roles, in two p
 
 Both share one database and a dashboard that runs on an always-on mini PC in the home network.
 
-> **Status:** in daily use; work in progress (M6 of 8). This README only describes what is
-> implemented; see the roadmap and [`CHANGELOG.md`](CHANGELOG.md) for details per milestone.
+> **Status:** in daily use; work in progress (6 of 8 milestones done). This README only
+> describes what is implemented; see the roadmap and [`CHANGELOG.md`](CHANGELOG.md) for details
+> per milestone.
 > All screenshots show **invented demo data**.
 
 ![Applications sheet with key figures, upcoming interviews and coloured status cells](docs/images/applications.png)
@@ -33,6 +34,9 @@ Both share one database and a dashboard that runs on an always-on mini PC in the
 * **Privacy by design:** mails are classified by a local model (Ollama); the code refuses a
   cloud model for mails. The database stores subject, sender domain and the model's answer,
   never the mail body. Gmail access is read-only by scope and by code (GET requests only).
+* **Agent access with least privilege:** an MCP server lets an AI agent search the postings.
+  It runs under its own database role that can read a few views of public posting data and
+  nothing else; applications, mails and the profile are out of reach by database rights.
 * **Explainable matching** instead of a black box: every rating can be recomputed by hand
   ("4 of 5 required skills, missing: Kubernetes"); the private profile is never sent to an LLM.
 * **Measured, not assumed:** an evaluation set for the LLM extraction and a reference test for
@@ -52,8 +56,8 @@ Both share one database and a dashboard that runs on an always-on mini PC in the
 | M3 | LLM enrichment with structured output, skill normalisation, evaluation set | ✅ done (`m3`) |
 | M4 | Explainable profile matching | ✅ done (`m4`) |
 | M5 | Application tracker (Gmail read-only + local model) and dashboard | ✅ done (`m5`) |
-| M6 | More sources, postings view linked to the tracker | ⏳ next |
-| M7 | MCP server for agents | planned |
+| M6 | MCP server for AI agents (read-only, public posting data only) | ✅ done (`m6`) |
+| M7 | More sources, postings view linked to the tracker | ⏳ next |
 | M8 | Daily automation of the radar, documentation | planned |
 
 ## Why
@@ -73,6 +77,7 @@ flowchart LR
     DB --> M[match<br/>rules + private profile] --> DB
     G[Gmail<br/>read-only] --> C[mail check<br/>pre-filter + local model] --> DB
     DB --> D[Dashboard<br/>FastAPI + Jinja2]
+    DB --> P[MCP server<br/>read-only role] --> A[AI agent<br/>e.g. Claude Desktop]
     subgraph Mini PC in the home network
         C
         O[Ollama] --- C
@@ -293,6 +298,46 @@ the network. Running everything on an always-on mini PC: [`docs/minipc.md`](docs
 
 Demo with invented data (separate database, never the real one):
 `uv run python -m radar.dashboard.demo postgresql://radar:radar@127.0.0.1:5432/radar_demo`.
+
+## AI agents (MCP)
+
+```powershell
+uv run python -m radar mcp                # started by the agent over stdio, not by hand
+```
+
+A [Model Context Protocol](https://modelcontextprotocol.io) server, so an AI agent can answer
+questions like "Which new AI internships in NRW appeared this week, and which skills do they
+ask for?" from the collected data. Read-only tools:
+
+| Tool | Returns |
+|---|---|
+| `search_jobs` | postings filtered by text, company, skill, city or state, kind, topic, remote |
+| `get_job` | one posting with dates, must/nice-to-have skills and the description text |
+| `new_jobs_since` | postings that appeared or closed in the last *n* days |
+| `skill_trends` | skills most often required by open postings (must/nice, share) |
+| `list_companies` | watched companies with their number of open postings |
+
+Whatever a tool returns goes to the agent's model, so the server only sees public posting
+data: it switches to the database role `radar_agent`, which may read the views of the schema
+`agent` (migration `0006_agent_views.sql`) and nothing else, in a read-only transaction with a
+statement timeout. Tools take typed parameters, never SQL. Applications, mails and profile
+matches are not reachable; a test checks this against the database rights.
+
+Claude Desktop (`%APPDATA%\Claude\claude_desktop_config.json`), with the path of your clone:
+
+```json
+{
+  "mcpServers": {
+    "internship-radar": {
+      "command": "uv",
+      "args": ["run", "--directory", "C:\\path\\to\\internship-radar", "radar", "mcp"]
+    }
+  }
+}
+```
+
+The server reads `DATABASE_URL` from the `.env` of that folder. If Claude Desktop does not find
+`uv`, give its full path (`where.exe uv`).
 
 ## Sources
 
