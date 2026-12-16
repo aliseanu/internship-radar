@@ -21,7 +21,6 @@ htmlcov/
 profile/*
 !profile/profile.example.yaml
 
-
 # Private application tracking: real applications, mails, Gmail credentials
 referenz/
 bewerbung-dashboard/

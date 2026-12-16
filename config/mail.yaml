@@ -1,4 +1,5 @@
-# Application tracker: which mails are looked at. Adapted from the rules of the earlier tracker. Gmail search terms are combined with OR; the search is case-insensitive.
+# Application tracker: which mails are looked at. Adapted from the rules of the earlier
+# tracker. Gmail search terms are combined with OR; the search is case-insensitive.
 search_terms:
   - Bewerbung
   - Bewerbungen
