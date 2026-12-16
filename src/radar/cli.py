@@ -391,3 +391,16 @@ def dashboard_cmd(
     where = "this PC only" if host in LOOPBACK else "the home network (password protected)"
     typer.echo(f"Dashboard on http://{host}:{port} ({where}). Stop with Ctrl+C.")
     uvicorn.run(web, host=host, port=port, log_level="warning")
+
+
+@app.command("mcp")
+def mcp_cmd() -> None:
+    """MCP server over stdio for AI agents (e.g. Claude Desktop): read-only, postings only.
+
+    Started by the agent, not by hand. It only answers from public posting data; applications,
+    mails and the profile are not reachable with its database role.
+    """
+    from radar.agent.server import build_server
+
+    # stdout carries the protocol; nothing else may be printed there (logging goes to stderr).
+    build_server(get_settings().database_url).run("stdio")
