@@ -6,6 +6,10 @@ tagged in git (`m1`, `m2`, ...).
 
 ## [Unreleased]
 
+### Changed
+- MCP tools report expected failures in words the agent can pass on (database not reachable,
+  migration missing, unknown posting) instead of a bare "Error executing tool".
+
 ## [m6] – 2026-12-16 – MCP server for AI agents
 
 ### Added

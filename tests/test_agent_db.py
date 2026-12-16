@@ -174,6 +174,25 @@ async def test_mcp_tools_over_the_protocol(agent_url: str) -> None:
         assert too_many.is_error
 
 
+@pytest.mark.anyio
+async def test_mcp_tools_explain_expected_failures(agent_url: str, db_url: str) -> None:
+    async with Client(build_server(agent_url)) as client:
+        missing = await client.call_tool("get_job", {"job_id": 999_999})
+        assert "No posting with id 999999" in missing.content[0].text  # type: ignore[union-attr]
+
+    unreachable = "postgresql://radar:radar@127.0.0.1:1/radar?connect_timeout=2"
+    async with Client(build_server(unreachable)) as client:
+        result = await client.call_tool("list_companies", {})
+        assert result.is_error
+        assert "Docker Desktop" in result.content[0].text  # type: ignore[union-attr]
+
+    with psycopg.connect(db_url, autocommit=True) as conn:
+        conn.execute("DROP SCHEMA agent CASCADE")
+    async with Client(build_server(db_url)) as client:
+        result = await client.call_tool("list_companies", {})
+        assert "radar migrate" in result.content[0].text  # type: ignore[union-attr]
+
+
 @pytest.fixture
 def anyio_backend() -> str:
     return "asyncio"

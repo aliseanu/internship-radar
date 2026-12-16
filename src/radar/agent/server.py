@@ -6,10 +6,14 @@ and the private profile are out of reach, because whatever a tool returns is sen
 agent's (cloud) model.
 """
 
+from collections.abc import Iterator
+from contextlib import contextmanager
 from datetime import UTC, datetime, timedelta
 from typing import Annotated
 
+import psycopg
 from mcp.server.mcpserver import MCPServer
+from mcp.server.mcpserver.exceptions import ToolError
 from mcp.types import ToolAnnotations
 from pydantic import Field
 
@@ -34,7 +38,30 @@ for the watched companies. All data is read-only. Always link the posting URL in
 
 READ_ONLY = ToolAnnotations(read_only_hint=True, destructive_hint=False, open_world_hint=False)
 
+UNREACHABLE = (
+    "The radar database is not reachable. Ask the user to start Docker Desktop (PostgreSQL) "
+    "and try again."
+)
+NOT_MIGRATED = (
+    "The radar database lacks the agent views. Ask the user to run `radar migrate` and try again."
+)
+
 Limit = Annotated[int, Field(ge=1, le=queries.MAX_LIMIT, description="Maximum number of rows.")]
+
+
+@contextmanager
+def _connection(database_url: str) -> Iterator[queries.Conn]:
+    """Agent connection; expected failures become a `ToolError` the model can read and explain.
+
+    Any other exception counts as a crash: the SDK then only tells the model that the tool failed.
+    """
+    try:
+        with queries.agent_connection(database_url) as conn:
+            yield conn
+    except psycopg.OperationalError as exc:
+        raise ToolError(UNREACHABLE) from exc
+    except (psycopg.errors.UndefinedObject, psycopg.errors.UndefinedTable) as exc:
+        raise ToolError(NOT_MIGRATED) from exc
 
 
 def build_server(database_url: str) -> MCPServer:
@@ -60,7 +87,7 @@ def build_server(database_url: str) -> MCPServer:
         limit: Limit = 20,
     ) -> list[JobSummary]:
         """Search postings by text, company, skill, place, kind and topic; newest first."""
-        with queries.agent_connection(database_url) as conn:
+        with _connection(database_url) as conn:
             return queries.search_jobs(
                 conn,
                 text=text,
@@ -79,8 +106,11 @@ def build_server(database_url: str) -> MCPServer:
         job_id: Annotated[int, Field(description="job_id from search results.")],
     ) -> JobDetail:
         """One posting with its required skills, dates and description text."""
-        with queries.agent_connection(database_url) as conn:
-            return queries.job(conn, job_id)
+        with _connection(database_url) as conn:
+            try:
+                return queries.job(conn, job_id)
+            except LookupError as exc:
+                raise ToolError(str(exc)) from exc
 
     @server.tool(annotations=READ_ONLY)
     def new_jobs_since(
@@ -89,7 +119,7 @@ def build_server(database_url: str) -> MCPServer:
     ) -> NewJobs:
         """Postings that appeared and postings that were closed in the last `days` days."""
         since = datetime.now(UTC) - timedelta(days=days)
-        with queries.agent_connection(database_url) as conn:
+        with _connection(database_url) as conn:
             return queries.new_jobs_since(conn, since, limit)
 
     @server.tool(annotations=READ_ONLY)
@@ -97,13 +127,13 @@ def build_server(database_url: str) -> MCPServer:
         job_kind: JobKind | None = None, topic: Topic | None = None, limit: Limit = 25
     ) -> SkillTrends:
         """Skills most often required by open postings, with must/nice counts and share."""
-        with queries.agent_connection(database_url) as conn:
+        with _connection(database_url) as conn:
             return queries.skill_trends(conn, job_kind=job_kind, topic=topic, limit=limit)
 
     @server.tool(annotations=READ_ONLY)
     def list_companies() -> list[CompanyCount]:
         """Watched companies with their number of open postings."""
-        with queries.agent_connection(database_url) as conn:
+        with _connection(database_url) as conn:
             return queries.companies(conn)
 
     return server
