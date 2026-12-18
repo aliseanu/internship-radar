@@ -122,6 +122,13 @@ _STATUS_MIX = (
 )  # fmt: skip
 
 
+_QUESTIONS = (
+    "Bitte Notenspiegel und Immatrikulationsbescheinigung nachreichen",
+    "Terminvorschlag für ein Telefonat bestätigen",
+    "Frühesten Starttermin und Wochenstunden nennen",
+)
+
+
 def _company_names(rng: random.Random, count: int) -> list[str]:
     names: set[str] = set()
     while len(names) < count:
@@ -205,9 +212,9 @@ def seed(conn: Conn) -> None:
             conn.execute(
                 """
                 INSERT INTO mail_messages (gmail_id, received_at, sender_domain, subject, outcome,
-                    is_application_mail, status, company, reason, model, duration_ms,
-                    application_id)
-                VALUES (%s, %s, %s, %s, 'classified', true, %s, %s, %s, 'demo', 12000, %s)
+                    is_application_mail, status, company, reason, question_summary, model,
+                    duration_ms, application_id)
+                VALUES (%s, %s, %s, %s, 'classified', true, %s, %s, %s, %s, 'demo', 12000, %s)
                 """,
                 (
                     gmail_id,
@@ -217,6 +224,7 @@ def seed(conn: Conn) -> None:
                     "eingangsbestaetigung" if status == "in_pruefung" else status,
                     company,
                     "Erfundene Demo-Mail.",
+                    _QUESTIONS[index % len(_QUESTIONS)] if status == "rueckfrage" else None,
                     app_id,
                 ),
             )
@@ -225,6 +233,12 @@ def seed(conn: Conn) -> None:
                 "source, gmail_id, created_at) VALUES (%s, %s, %s, %s, 'mail', %s, %s)",
                 (app_id, received.date(), status, "Erfundene Demo-Mail.", gmail_id, received),
             )
+            if status == "rueckfrage":
+                conn.execute(
+                    "INSERT INTO application_questions (application_id, gmail_id, "
+                    "previous_status, opened_at) VALUES (%s, %s, 'eingangsbestaetigung', %s)",
+                    (app_id, gmail_id, received),
+                )
         conn.execute(
             """
             INSERT INTO mail_messages (gmail_id, received_at, sender_domain, subject, outcome,

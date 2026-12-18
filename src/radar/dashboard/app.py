@@ -14,7 +14,7 @@ from collections import Counter
 from collections.abc import Iterator
 from datetime import date, datetime
 from pathlib import Path
-from typing import Annotated, Any
+from typing import Annotated, Any, Literal
 from urllib.parse import urlsplit
 
 import psycopg
@@ -38,6 +38,12 @@ TABS: dict[str, str] = {
     "interview": "Interview",
     "geplant": "Merkliste",
     "beendet": "Beendet",
+}
+
+
+CLOSE_REASONS: dict[str, Literal["beantwortet", "irrelevant"]] = {
+    "beantwortet": "beantwortet",
+    "irrelevant": "irrelevant",
 }
 
 
@@ -223,6 +229,7 @@ def create_app(
                     ("Merkliste", counts["gefunden"]),
                 ],
                 "new_count": sum(a.changed_recently for a in apps),
+                "questions": q.open_questions(conn),
                 "unassigned": q.unassigned_mails(conn),
                 "runs": q.last_runs(conn),
             },
@@ -241,6 +248,7 @@ def create_app(
                 "today": date.today(),
                 "events": q.events(conn, application_id),
                 "mails": q.mails_of(conn, application_id),
+                "question": q.open_questions(conn).get(application_id),
                 "runs": q.last_runs(conn),
             },
         )
@@ -306,6 +314,18 @@ def create_app(
         ):
             raise HTTPException(status.HTTP_404_NOT_FOUND)
         return see(f"/bewerbung/{application_id}")
+
+    @app.post("/bewerbung/{application_id}/rueckfrage", dependencies=auth)
+    def question_close(db: Writer, form: Form, application_id: int) -> RedirectResponse:
+        reason = CLOSE_REASONS.get(form.get("grund", ""))
+        if reason is None:
+            raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "Unbekannter Grund.")
+        if writes.close_question(db, application_id, reason, date.today()) is None:
+            raise HTTPException(
+                status.HTTP_409_CONFLICT, "Diese Bewerbung hat keine offene Rückfrage."
+            )
+        # Back to the page the button was on; only these two targets (no open redirect).
+        return see("/" if form.get("zurueck") == "liste" else f"/bewerbung/{application_id}")
 
     @app.post("/bewerbung/{application_id}/loeschen", dependencies=auth)
     def delete(db: Writer, form: Form, application_id: int) -> RedirectResponse:

@@ -102,6 +102,16 @@ def test_classification_normalises_the_answer() -> None:
     assert (alert.status, alert.termin) == ("sonstiges", "")
 
 
+def test_question_summary_only_for_a_query() -> None:
+    asked = MailClassification.model_validate(
+        GOOD | {"status": "rueckfrage", "frage": "  Bitte   Zeugnisse nachreichen "}
+    )
+    assert asked.frage == "Bitte Zeugnisse nachreichen"
+    invite = MailClassification.model_validate(GOOD | {"frage": "Erfunden"})
+    assert invite.frage == ""
+    assert MailClassification.model_validate(GOOD).frage == ""  # answers without the field
+
+
 def test_classify_retries_an_invalid_answer_once() -> None:
     model = FakeModel([LLMError("not JSON"), GOOD])
     result = classify(model, mail(), max_chars=12_000)

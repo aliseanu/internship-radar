@@ -19,7 +19,7 @@ from radar.mail.message import MailMessage
 
 log = logging.getLogger(__name__)
 
-PROMPT_VERSION = 1
+PROMPT_VERSION = 2
 
 SCHEMA: dict[str, Any] = {
     "type": "object",
@@ -29,9 +29,18 @@ SCHEMA: dict[str, Any] = {
         "stelle": {"type": "string"},
         "status": {"type": "string", "enum": list(MAIL_STATUSES)},
         "termin": {"type": "string"},
+        "frage": {"type": "string"},
         "begruendung": {"type": "string"},
     },
-    "required": ["ist_bewerbungsmail", "firma", "stelle", "status", "termin", "begruendung"],
+    "required": [
+        "ist_bewerbungsmail",
+        "firma",
+        "stelle",
+        "status",
+        "termin",
+        "frage",
+        "begruendung",
+    ],
 }
 
 SYSTEM_PROMPT = """\
@@ -57,6 +66,9 @@ Online-Test, Assessment Center oder Fallstudie
   sonstiges = alles andere, und immer wenn ist_bewerbungsmail false ist
 - termin: fest vereinbarter Termin als JJJJ-MM-TTTHH:MM oder JJJJ-MM-TT; leer, wenn es keinen \
 gibt oder nur Vorschläge gemacht werden.
+- frage: nur bei status rueckfrage: in einem kurzen Satz, was das Unternehmen erfragt oder \
+fordert, z. B. "Bitte Zeugnisse nachreichen" oder "Terminvorschlag bestätigen". Nur was in der \
+Mail steht, nichts erfinden. Bei jedem anderen Status leer.
 - begruendung: ein kurzer Satz, woran du das erkennst."""
 
 
@@ -68,12 +80,19 @@ class MailClassification(BaseModel):
     stelle: str
     status: MailStatus
     termin: str
+    # Older answers (prompt version 1) have no question; it is optional for that reason only.
+    frage: str = ""
     begruendung: str
 
     @field_validator("firma", "stelle", "begruendung")
     @classmethod
     def _strip(cls, value: str) -> str:
         return " ".join(value.split())[:300]
+
+    @field_validator("frage")
+    @classmethod
+    def _one_sentence(cls, value: str) -> str:
+        return " ".join(value.split())[:200]
 
     @field_validator("termin")
     @classmethod
@@ -90,6 +109,8 @@ class MailClassification(BaseModel):
         if not self.ist_bewerbungsmail:
             self.status = "sonstiges"
             self.termin = ""
+        if self.status != "rueckfrage":
+            self.frage = ""  # only a query has a question; anything else would be made up
         return self
 
 

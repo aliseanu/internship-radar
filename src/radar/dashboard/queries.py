@@ -1,5 +1,6 @@
 """Read-only queries for the dashboard. Hand-written SQL, like the rest of the radar."""
 
+import re
 from dataclasses import dataclass
 from datetime import date, datetime, time
 
@@ -99,6 +100,44 @@ def application(conn: Conn, application_id: int) -> Application | None:
         (application_id,),
     ).fetchone()
     return Application(*row) if row else None
+
+
+_GMAIL_ID = re.compile(r"^[0-9a-f]{8,32}$")
+
+
+@dataclass(frozen=True)
+class Question:
+    """An application in status `rueckfrage`: what was asked (if the model summarised it)."""
+
+    application_id: int
+    company: str
+    title: str
+    summary: str | None
+    gmail_id: str | None
+    since: date | None
+
+    @property
+    def gmail_url(self) -> str | None:
+        """Link to the mail in Gmail; only the message id goes into it."""
+        if self.gmail_id and _GMAIL_ID.match(self.gmail_id):
+            return f"https://mail.google.com/mail/u/0/#all/{self.gmail_id}"
+        return None
+
+
+def open_questions(conn: Conn) -> dict[int, Question]:
+    """Every application in status `rueckfrage`, oldest query first."""
+    rows = conn.execute(
+        """
+        SELECT a.id, a.company_name, a.title, m.question_summary, q.gmail_id,
+               coalesce(q.opened_at, a.updated_at)::date
+        FROM applications a
+        LEFT JOIN application_questions q ON q.application_id = a.id AND q.closed_at IS NULL
+        LEFT JOIN mail_messages m ON m.gmail_id = q.gmail_id
+        WHERE a.status = 'rueckfrage'
+        ORDER BY 6, a.id
+        """
+    ).fetchall()
+    return {r[0]: Question(*r) for r in rows}
 
 
 @dataclass(frozen=True)

@@ -15,6 +15,7 @@
   </form>
 </div>
 {% endif %}
+{% if question %}{% with qu = question, back = "detail" %}{% include "_question.html" %}{% endwith %}{% endif %}
 <div class="cells">
   <div><span>Status</span><b class="chip" style="background:{{ color[a.status] }}">{{ label[a.status] }}</b>{% if a.changed_recently %}<span class="badge">NEU</span>{% endif %}</div>
   <div><span>Beworben am</span><b class="num">{{ a.applied_on | d(true) or "-" }}</b></div>

@@ -1,0 +1,15 @@
+{# One open query ("Rückfrage"): what was asked, the mail in Gmail, and closing it.
+   Expects `qu` (queries.Question) and `back` ("liste" or "detail"). #}
+<div class="question">
+  <p>
+    {% if back == "liste" %}<a href="/bewerbung/{{ qu.application_id }}"><b>{{ qu.company }}</b>{% if qu.title %} · {{ qu.title }}{% endif %}</a>: {% else %}<b>Rückfrage:</b> {% endif %}
+    {% if qu.summary %}<span class="ask">{{ qu.summary }}</span>{% else %}<span class="none">Frage nicht gespeichert, bitte in Gmail ansehen.</span>{% endif %}
+    {% if qu.gmail_url %} · <a href="{{ qu.gmail_url }}" target="_blank" rel="noopener noreferrer">In Gmail öffnen</a>{% endif %}
+  </p>
+  <form method="post" action="/bewerbung/{{ qu.application_id }}/rueckfrage">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <input type="hidden" name="zurueck" value="{{ back }}">
+    <button type="submit" name="grund" value="beantwortet">Beantwortet</button>
+    <button type="submit" name="grund" value="irrelevant" class="plain">Nicht relevant</button>
+  </form>
+</div>

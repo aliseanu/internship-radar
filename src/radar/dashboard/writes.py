@@ -1,15 +1,17 @@
 """The only database writes of the dashboard: enter, correct and (if created by a mail) delete an
-application. Every page keeps its read-only session; only these functions get a session that may
-write, each change in one transaction.
+application, and close a query ("Rückfrage"). Every page keeps its read-only session; only
+these functions get a session that may write, each change in one transaction.
 
 A status set by hand may also go backwards (to correct a mistake); it is recorded as a "manual"
 event, so the history shows who changed what.
 """
 
 from datetime import date
+from typing import Literal
 
 from radar.applications import Status
 from radar.dashboard.edit import ApplicationInput
+from radar.db import questions
 from radar.db.repository import Conn
 
 _FIELDS = (
@@ -72,19 +74,57 @@ def update(conn: Conn, application_id: int, a: ApplicationInput, today: date) ->
         )
         if row[0] != a.status:
             _event(conn, application_id, today, a.status, "Von dir geändert")
+            questions.status_changed(conn, application_id, row[0], a.status)
     return True
 
 
 def set_status(conn: Conn, application_id: int, new: Status, note: str, today: date) -> bool:
     with conn.transaction():
-        done = conn.execute(
+        row = conn.execute(
+            "SELECT status FROM applications WHERE id = %s FOR UPDATE", (application_id,)
+        ).fetchone()
+        if row is None:
+            return False
+        conn.execute(
             "UPDATE applications SET status = %s, updated_at = now() WHERE id = %s",
             (new, application_id),
         )
-        if done.rowcount == 0:
-            return False
         _event(conn, application_id, today, new, note or "Von dir geändert")
+        questions.status_changed(conn, application_id, row[0], new)
     return True
+
+
+QUESTION_NOTES = {
+    "beantwortet": "Rückfrage beantwortet",
+    "irrelevant": "Rückfrage als nicht relevant geschlossen",
+}
+
+
+def close_question(
+    conn: Conn,
+    application_id: int,
+    reason: Literal["beantwortet", "irrelevant"],
+    today: date,
+) -> Status | None:
+    """Close the open query and go back to the status before it. None if the application is not
+    (or no longer) in status `rueckfrage`, e.g. because the form was sent twice."""
+    with conn.transaction():
+        row = conn.execute(
+            "SELECT status FROM applications WHERE id = %s FOR UPDATE", (application_id,)
+        ).fetchone()
+        if row is None or row[0] != "rueckfrage":
+            return None
+        previous = questions.close_open(conn, application_id, reason)
+        if previous is None:  # status set before queries were tracked: record the closing too
+            previous = questions.status_before_query(conn, application_id)
+            questions.open_question(conn, application_id, previous_status=previous, gmail_id=None)
+            questions.close_open(conn, application_id, reason)
+        conn.execute(
+            "UPDATE applications SET status = %s, updated_at = now() WHERE id = %s",
+            (previous, application_id),
+        )
+        _event(conn, application_id, today, previous, QUESTION_NOTES[reason])
+    return previous
 
 
 def delete_created_by_mail(conn: Conn, application_id: int) -> bool:

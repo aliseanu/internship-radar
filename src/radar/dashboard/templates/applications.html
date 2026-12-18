@@ -33,6 +33,13 @@
   {% endif %}
 </section>
 
+{% if questions %}
+<section class="panel" aria-labelledby="askH">
+  <h2 id="askH">Offene Rückfragen ({{ questions | length }})</h2>
+  {% for qu in questions.values() %}{% with back = "liste" %}{% include "_question.html" %}{% endwith %}{% endfor %}
+</section>
+{% endif %}
+
 <form class="fbar" method="get" action="/">
   <span>fx</span>
   <input id="q" type="search" placeholder="Suchen: Firma, Stelle, Ort, Notiz" aria-label="Suchen" hidden>
@@ -62,7 +69,7 @@
           <td class="ro" title="{{ a.title }}">{{ a.title }}</td>
           <td>{{ a.location }}</td>
           <td class="st" style="background:{{ color[a.status] }}">{{ label[a.status] }}</td>
-          <td class="tm">{% if d %}<span class="{% if (d - today).days <= 3 %}soon{% endif %}">{{ d | d(true) }}{% if a.appointment_time and d == a.appointment_date %} {{ a.appointment_time.strftime("%H:%M") }}{% endif %}</span>{% if d == a.appointment_date and a.appointment_kind %} · {{ a.appointment_kind }}{% elif d != a.appointment_date %} · Frist{% endif %}{% endif %}</td>
+          <td class="tm">{% if a.id in questions %}<span class="soon" title="{{ questions[a.id].summary or '' }}">{{ questions[a.id].summary or "Rückfrage offen" }}</span>{% elif d %}<span class="{% if (d - today).days <= 3 %}soon{% endif %}">{{ d | d(true) }}{% if a.appointment_time and d == a.appointment_date %} {{ a.appointment_time.strftime("%H:%M") }}{% endif %}</span>{% if d == a.appointment_date and a.appointment_kind %} · {{ a.appointment_kind }}{% elif d != a.appointment_date %} · Frist{% endif %}{% endif %}</td>
           <td class="num">{{ a.applied_on | d }}</td>
           <td class="num">{{ a.last_move | d }}</td>
           <td class="num r">{% if a.last_move %}{% set age = (today - a.last_move).days %}<span class="{% if a.is_open and age > 21 %}late{% endif %}">{{ age }}</span>{% endif %}</td>

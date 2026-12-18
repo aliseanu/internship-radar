@@ -127,3 +127,11 @@ form.quick input[name=notiz] { flex: 1; min-width: 180px; }
 .autonote { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: space-between; border: 1px solid var(--warn); background: var(--cell); padding: 6px 10px; margin-bottom: 8px; font-size: 14px; }
 .autonote p { margin: 0; color: var(--warn); }
 .auto { margin-left: 6px; padding: 0 5px; border: 1px solid var(--warn); color: var(--warn); font-size: 11px; font-weight: 700; vertical-align: 1px; }
+
+/* Open queries ("Rückfragen"): what was asked, link to Gmail, close buttons */
+.question { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; justify-content: space-between; border: 1px solid var(--warn); background: var(--cell); padding: 6px 10px; margin-bottom: 8px; font-size: 14px; }
+.panel .question { margin: 0; border-width: 0 0 1px; }
+.question p { margin: 0; flex: 1; min-width: 220px; }
+.question .ask { color: var(--warn); }
+.question form { display: flex; gap: 8px; }
+button.plain { background: transparent; color: var(--ink); border: 1px solid var(--grid); }

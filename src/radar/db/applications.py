@@ -18,6 +18,7 @@ from radar.applications import (
     next_status,
     parse_appointment,
 )
+from radar.db import questions
 from radar.db.repository import Conn
 from radar.mail.classify import MailClassification
 from radar.mail.message import MailMessage
@@ -60,13 +61,14 @@ def save_mail(
         """
         INSERT INTO mail_messages (gmail_id, thread_id, received_at, sender_domain, subject,
             outcome, skip_reason, is_application_mail, status, company, job_title, appointment,
-            reason, model, duration_ms, error, application_id)
-        VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+            reason, question_summary, model, duration_ms, error, application_id)
+        VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
         ON CONFLICT (gmail_id) DO UPDATE SET
             outcome = EXCLUDED.outcome, skip_reason = EXCLUDED.skip_reason,
             is_application_mail = EXCLUDED.is_application_mail, status = EXCLUDED.status,
             company = EXCLUDED.company, job_title = EXCLUDED.job_title,
             appointment = EXCLUDED.appointment, reason = EXCLUDED.reason,
+            question_summary = EXCLUDED.question_summary,
             model = EXCLUDED.model, duration_ms = EXCLUDED.duration_ms, error = EXCLUDED.error,
             application_id = EXCLUDED.application_id, processed_at = now()
         """,
@@ -84,6 +86,7 @@ def save_mail(
             c.stelle if c else None,
             c.termin if c else None,
             c.begruendung if c else None,
+            (c.frage or None) if c else None,
             model,
             duration_ms,
             error,
@@ -122,6 +125,8 @@ def apply_mail(
     if row is None:
         return None
     company, title, current, appt_day, appt_time = row
+    if c.status == "rueckfrage" and questions.opened_by(conn, message.gmail_id):
+        return None  # this mail's query was already handled: never reopen it
     new = mail_status(c.status)
     target = next_status(current, new) if new else None
     before = Appointment(appt_day, appt_time) if appt_day else None
@@ -147,6 +152,10 @@ def apply_mail(
                 application_id,
             ),
         )
+    if target is not None:
+        questions.status_changed(conn, application_id, current, target, message.gmail_id)
+    elif new == "rueckfrage" and current == "rueckfrage":
+        questions.follow_up(conn, application_id, message.gmail_id)
     if new is not None and (target is not None or new == current):
         conn.execute(
             "INSERT INTO application_events (application_id, occurred_on, status, note, source, "
