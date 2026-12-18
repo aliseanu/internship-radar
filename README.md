@@ -255,6 +255,13 @@ id -> rule-based pre-filter for job alerts and newsletters ([`config/mail.yaml`]
 stored on its own, so an interrupted run keeps its work; mails the model failed on are retried
 next time.
 
+**Queries ("Rückfragen"):** for a mail that asks for something (documents, a date, an answer)
+the local model also writes a one-sentence summary of the question; only that sentence is
+stored, not the mail. The dashboard lists open queries with the summary and a link to the mail
+in Gmail (only the message id goes into the link). "Beantwortet" or "Nicht relevant" closes a
+query and sets the application back to the status it had before; a later mail with a new status
+closes it by itself. A mail that opened a query never reopens it once closed.
+
 `radar mail test` checks the classifier against applications whose status you know
 (`referenz/referenz.csv`, private) and writes a report per round.
 

@@ -237,3 +237,25 @@ Alternatives: a tool that runs agent-written SQL (flexible, but a read-only role
 the only barrier, and a cloud model would see the schema of the private tables); exposing the
 dashboard to the agent (mixes private data in). The milestones were swapped (MCP before more
 sources) because agent access was more useful for the applications than more companies.
+
+## D29 – Queries ("Rückfragen"): a summary instead of the mail, closed by the user
+
+A query needs an action, and the status alone does not say which one. The local model therefore
+answers one more field, `frage`: what the company asks for, in one sentence, only for status
+`rueckfrage` (the code empties it for every other status, so the model cannot invent one). Only
+this sentence is stored, in line with D21: still no mail body in the database. Queries from
+before this change have no summary; the dashboard says so and links to Gmail instead of judging
+old mails again.
+
+Closing a query is the one place where a status deliberately moves backwards: the query stores
+the status it interrupted (`previous_status`), and "Beantwortet" / "Nicht relevant" go back to
+exactly that status. Deriving it from the history at closing time was the alternative; storing
+it when the query opens is simpler and exact. A query has its own table
+(`application_questions`) instead of columns on the application, so several queries over time
+keep their history, and two partial unique indexes enforce the rules in the database: at most
+one open query per application, and each mail opens at most one query (so a handled mail can
+never reopen it). When a later mail or a change by hand moves the status on, the open query is
+closed as `ueberholt`.
+
+The Gmail link contains only the message id and is rendered only for ids that look like Gmail
+ids; the close buttons use the existing form protection (token, origin check, Basic auth).

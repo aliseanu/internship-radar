@@ -6,6 +6,12 @@ tagged in git (`m1`, `m2`, ...).
 
 ## [Unreleased]
 
+### Added
+- Queries ("Rückfragen"): the local model summarises what a company asks for in one sentence
+  (prompt version 2, field `frage`); the dashboard shows open queries with the summary and a
+  link to the mail in Gmail, and closes them as answered or irrelevant, back to the status
+  before (migration `0007_application_questions.sql`, decision D29).
+
 ### Changed
 - MCP tools report expected failures in words the agent can pass on (database not reachable,
   migration missing, unknown posting) instead of a bare "Error executing tool".
